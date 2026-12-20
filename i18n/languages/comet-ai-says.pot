@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Comet AI Says: Product Descriptions 1.4.3\n"
+"Project-Id-Version: Comet AI Says: Product Descriptions 1.4.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/comet-ai-says\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1728,20 +1728,20 @@ msgid "Supported format encoders: %s"
 msgstr ""
 
 #. translators: %s: Error message details.
-#: includes/LiveTests/test_image_processor.php:67
+#: includes/LiveTests/test_image_processor.php:70
 msgid "wp_get_image_editor failed: %s"
 msgstr ""
 
-#: includes/LiveTests/test_image_processor.php:86
+#: includes/LiveTests/test_image_processor.php:89
 msgid "Image resizing or saving test encountered a warning."
 msgstr ""
 
-#: includes/LiveTests/test_image_processor.php:90
+#: includes/LiveTests/test_image_processor.php:93
 msgid "Successfully verified live 100x100 -> 50x50 resize & JPEG downsampling pipeline."
 msgstr ""
 
 #. translators: 1: Image editor class name, 2: Comma-separated list of supported image format encoders.
-#: includes/LiveTests/test_image_processor.php:98
+#: includes/LiveTests/test_image_processor.php:101
 msgid "Image pipeline operational using %1$s. Formats verified: %2$s. Downsampling and AVIF conversion working properly."
 msgstr ""
 

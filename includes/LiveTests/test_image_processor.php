@@ -54,7 +54,10 @@ return function (): array {
     $bg = imagecolorallocate($im, 99, 102, 241);
     imagefill($im, 0, 0, $bg);
     imagepng($im, $temp_img);
-    imagedestroy($im);
+    if (PHP_VERSION_ID < 80000 && function_exists('imagedestroy')) {
+        imagedestroy($im);
+    }
+    unset($im);
 
     $editor = wp_get_image_editor($temp_img);
     if (is_wp_error($editor)) {

@@ -4,7 +4,7 @@ Tags: woocommerce, ai, product descriptions, gpt, custom fields
 Requires at least: 6.0  
 Tested up to: 7.2
 Requires PHP: 7.4  
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv3  
 License URI: https://www.gnu.org/licenses/gpl-3.0.html  
 
@@ -46,6 +46,12 @@ Comet AI Says is a lightweight, privacy-conscious WordPress plugin that generate
 6. **Prompt Engineering Studio & Placement**: Customizable prompt template editor with preset tone library, clickable variable insertion pills, and automatic display placement settings.
 
 == Changelog ==
+
+= 1.4.4 =
+* Compatibility: Verified WordPress 7.2, WooCommerce 11.4, and PHP 8.5/8.6 compatibility.
+* Fixed: Guarded `imagedestroy()` in the live image processor diagnostic test for PHP 8.5/8.6 deprecation safety (now using `unset()` on PHP 8.0+).
+* Fixed: Removed duplicate `Tested up to:` header from the main plugin file to satisfy WordPress.org Plugin Check (declared in `readme.txt`).
+* Tooling: Bumped asset cache-busting version to ensure SweetAlert2 modals and detailed AJAX error handlers load cleanly on upgrade.
 
 = 1.4.3 =
 * Performance: Eliminated hidden thinking-token stalls on Gemini 3.x/2.5 Flash models using per-model `thinkingConfig` tuning, cutting typical single-product generation latency from ~12-20s to ~2-3s.
@@ -164,6 +170,9 @@ Comet AI Says is a lightweight, privacy-conscious WordPress plugin that generate
 * Bulk generation and shortcode display
 
 == Upgrade Notice ==
+
+= 1.4.4 =
+Recommended update for WordPress 7.2, WooCommerce 11.4, and PHP 8.5/8.6 compatibility. Includes all 1.4.3 speed, fallback, SweetAlert2, and error-reporting improvements plus cache-busting and deprecation fixes.
 
 = 1.4.3 =
 Recommended update for WordPress 7.1 and WooCommerce 11.2. Dramatically speeds up Gemini generation (2-3s), fixes generic error alerts and stuck generating buttons, optimizes vision image handling, and adds latest Gemini and OpenAI models.
