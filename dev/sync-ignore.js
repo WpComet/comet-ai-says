@@ -79,7 +79,7 @@ function sync() {
     // Ensure .distignore is also in .gitattributes as export-ignore
     if (fs.existsSync(gitattributesPath)) {
         let attrContent = fs.readFileSync(gitattributesPath, 'utf8');
-        if (!attrContent.includes('.distignore export-ignore')) {
+        if (!/\.distignore\s+export-ignore/.test(attrContent)) {
             attrContent = attrContent.trimEnd() + '\n/.distignore            export-ignore\n';
             fs.writeFileSync(gitattributesPath, attrContent, 'utf8');
             console.log('✅ Added .distignore to .gitattributes (export-ignore).');

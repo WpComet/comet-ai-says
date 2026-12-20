@@ -97,7 +97,7 @@ class Status
                     __('Active Provider', 'comet-ai-says')         => ('gemini' === $provider) ? 'Google Gemini' : 'OpenAI GPT',
                     __('Primary Model', 'comet-ai-says')           => $model,
                     __('API Key Status', 'comet-ai-says')          => $key_status,
-                    __('Fallback Models', 'comet-ai-says')         => ('gemini' === $provider) ? 'gemini-3.6-flash, gemini-3.5-flash, gemini-2.5-flash' : 'gpt-4o-mini',
+                    __('Fallback Models', 'comet-ai-says')         => ('gemini' === $provider) ? implode(', ', AIGenerator::GEMINI_FALLBACK_MODELS) : 'gpt-4o-mini',
                     __('Target Language', 'comet-ai-says')         => ucfirst(Config::get_option(Config::KEY_LANGUAGE, 'english')),
                     __('Max Token Limit', 'comet-ai-says')         => Config::get_option(Config::KEY_MAX_TOKENS, 1500) . ' tokens',
                     __('Prompt Template Size', 'comet-ai-says')    => strlen(Config::get_option(Config::KEY_PROMPT_TEMPLATE, Config::get_default_prompt_template())) . ' chars',
@@ -477,14 +477,19 @@ class Status
                 }
 
                 if (stepsEl && steps && steps.length > 0) {
-                    var html = '';
+                    stepsEl.textContent = '';
                     steps.forEach(function(s) {
-                        html += '<div>&bull; ' + s + '</div>';
+                        var row = document.createElement('div');
+                        row.textContent = '\u2022 ' + s;
+                        stepsEl.appendChild(row);
                     });
                     if (resultText) {
-                        html += '<div style="margin-top:4px; font-weight:bold;">&rarr; ' + resultText + '</div>';
+                        var resRow = document.createElement('div');
+                        resRow.style.marginTop = '4px';
+                        resRow.style.fontWeight = 'bold';
+                        resRow.textContent = '\u2192 ' + resultText;
+                        stepsEl.appendChild(resRow);
                     }
-                    stepsEl.innerHTML = html;
                     stepsEl.style.display = 'block';
                 }
                 updateSummaryBadges();

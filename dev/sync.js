@@ -42,7 +42,7 @@ function shouldInclude(srcPath) {
     if (excludeSet.has(topPart) || excludeSet.has(baseName) || excludeSet.has(rel)) {
         return false;
     }
-    if (baseName.startsWith('.temp') || baseName.endsWith('.cache')) {
+    if (baseName.startsWith('.') || baseName.endsWith('.cache')) {
         return false;
     }
     return true;

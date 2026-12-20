@@ -281,7 +281,8 @@
 
     // Initialize
     syncModelTiles();
-    updateTokenRange();
+    updateTokenRange(true);
+    updateCapacityInfo();
     updatePromptPreview();
   });
 
@@ -323,106 +324,126 @@
     return instruction;
   };
 
-  window.updateTokenRange = function () {
+  window.updateTokenRange = function (preserveSaved) {
     var geminiModel = $('input[name="wpcmt_aisays_settings[gemini_model]"]:checked, input[name="wpcmt_aisays_gemini_model"]:checked').val() || $("#wpcmt_aisays_gemini_model").val() || "";
     var maxTokensInput = $("#wpcmt_aisays_max_tokens");
     var tokensValue = $("#max-tokens-value");
     var recommended = $("#recommended-tokens");
     var capacityInfo = $("#token-capacity-info");
 
-    var configs = {
-      // --- 3.8 / 3.7 Generation ---
-      "gemini-3.8-flash": {
+    // Ordered most-specific first so "flash-lite-latest" matches before "flash-latest", etc.
+    var configEntries = [
+      ["gemini-4-argon", {
+        min: 1500,
+        max: 8000,
+        default: 2500,
+        rec: wpcmt_aisays.i18n.tokens_2000_8000 || "1500-8000 tokens for nuanced Gemini 4 copy",
+        cap: wpcmt_aisays.i18n.cap_paid_tier || "Paid Billing Tier Required",
+      }],
+      ["gemini-3.8-flash", {
         min: 1000,
         max: 8000,
-        default: 3000,
+        default: 2500,
         rec: wpcmt_aisays.i18n.tokens_1500_5000 || "1000-8000 tokens for detailed descriptions",
-        cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM (Latest Flagship)",
-      },
-      "gemini-3.7-flash": {
+        cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM (May throttle on free tier)",
+      }],
+      ["gemini-3.7-flash", {
         min: 1000,
         max: 8000,
-        default: 3000,
+        default: 2500,
         rec: wpcmt_aisays.i18n.tokens_1500_5000 || "1000-8000 tokens for detailed descriptions",
         cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM",
-      },
-      "gemini-3.6-flash": {
+      }],
+      ["gemini-3.6-flash", {
         min: 1000,
         max: 8000,
-        default: 3000,
+        default: 1500,
         rec: wpcmt_aisays.i18n.tokens_1500_5000 || "1000-8000 tokens for detailed descriptions",
         cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM",
-      },
-      // --- 3.5 Generation ---
-      "gemini-3.5-flash-lite": {
+      }],
+      ["gemini-3.5-flash-lite", {
         min: 1000,
         max: 4000,
-        default: 2000,
+        default: 1500,
         rec: wpcmt_aisays.i18n.tokens_1000_4000 || "1000-4000 tokens for high-volume catalogs",
         cap: wpcmt_aisays.i18n.cap_1m_30 || "1M TPM, 30 RPM",
-      },
-      "gemini-3.5-flash": {
+      }],
+      ["gemini-3.5-flash", {
         min: 1000,
         max: 8000,
-        default: 2500,
+        default: 1500,
         rec: wpcmt_aisays.i18n.tokens_1500_5000 || "1000-8000 tokens for detailed descriptions",
         cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM",
-      },
-
-      // --- 3.1 / 3.0 Generation ---
-      "gemini-3.1-pro-preview": {
+      }],
+      ["gemini-3.1-pro", {
         min: 1500,
-        max: 7000,
+        max: 8000,
         default: 3000,
-        rec: wpcmt_aisays.i18n.tokens_2000_8000 || "2000-8000 tokens for complex reasoning (Pro)",
-        cap: wpcmt_aisays.i18n.cap_30k_2 || "30K TPM, 2 RPM",
-      },
-      "gemini-3.1-flash-lite": {
+        rec: wpcmt_aisays.i18n.tokens_2000_8000 || "1500-8000 tokens for complex reasoning (Pro)",
+        cap: wpcmt_aisays.i18n.cap_30k_2 || "Paid Billing Tier Required (30K+ TPM)",
+      }],
+      ["gemini-3.1-flash-lite", {
         min: 1000,
         max: 4000,
-        default: 2000,
+        default: 1500,
         rec: wpcmt_aisays.i18n.tokens_1000_4000 || "1000-4000 tokens for fast/high-volume tasks",
-        cap: wpcmt_aisays.i18n.cap_1m_30 || "1M TPM, 30 RPM",
-      },
-      "gemini-3-flash": {
+        cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM",
+      }],
+      ["gemini-flash-lite-latest", {
         min: 1000,
         max: 4000,
-        default: 2000,
+        default: 1500,
+        rec: wpcmt_aisays.i18n.tokens_1000_4000 || "1000-4000 tokens for high-volume tasks",
+        cap: wpcmt_aisays.i18n.cap_1m_30 || "1M TPM, 30 RPM (Auto-Routing)",
+      }],
+      ["gemini-flash-latest", {
+        min: 1000,
+        max: 8000,
+        default: 1500,
+        rec: wpcmt_aisays.i18n.tokens_1500_5000 || "1000-8000 tokens for balanced performance",
+        cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM (Auto-Routing)",
+      }],
+      ["gemini-3-flash", {
+        min: 1000,
+        max: 4000,
+        default: 1500,
         rec: wpcmt_aisays.i18n.tokens_1000_4000 || "1000-4000 tokens for balanced performance",
         cap: wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM",
-      },
+      }],
+    ];
 
-      // --- Default ---
-      default: {
-        min: 1000,
-        max: 5000,
-        default: 2500,
-        rec: wpcmt_aisays.i18n.tokens_1000_5000 || "1000-5000 tokens for comprehensive descriptions",
-        cap: wpcmt_aisays.i18n.cap_standard || "Standard configuration",
-      },
+    var config = {
+      min: 1000,
+      max: 5000,
+      default: 1500,
+      rec: wpcmt_aisays.i18n.tokens_1000_5000 || "1000-5000 tokens for comprehensive descriptions",
+      cap: wpcmt_aisays.i18n.cap_standard || "Standard configuration",
     };
 
-    var config = configs.default;
-    // Iterate to find the best matching config
-    for (var key in configs) {
-      if (key !== "default" && geminiModel.includes(key)) {
-        config = configs[key];
+    for (var i = 0; i < configEntries.length; i++) {
+      if (geminiModel.indexOf(configEntries[i][0]) !== -1) {
+        config = configEntries[i][1];
         break;
       }
     }
+
+    var savedAttr = maxTokensInput.attr("data-saved-value");
+    var rawCurrent = preserveSaved && savedAttr ? savedAttr : maxTokensInput.val();
+    var currentVal = parseInt(rawCurrent, 10);
 
     maxTokensInput.attr("min", config.min).attr("max", config.max);
     recommended.text(config.rec);
     capacityInfo.text(config.cap);
 
-    // Reset to default on change:
-    maxTokensInput.val(config.default);
-
-    // Or Alternatively only set default if current value is outside new range
-    /*if (currentVal < config.min || currentVal > config.max) {
-      maxTokensInput.val(config.default);
-    }*/
-
+    // Preserve valid saved/selected token count; only adjust when unset or outside the new bounds
+    if (isNaN(currentVal) || currentVal < config.min || currentVal > config.max) {
+      var clamped = isNaN(currentVal)
+        ? config.default
+        : Math.min(config.max, Math.max(config.min, currentVal));
+      maxTokensInput.val(preserveSaved ? clamped : config.default);
+    } else {
+      maxTokensInput.val(currentVal);
+    }
 
     tokensValue.text(maxTokensInput.val() + " " + (wpcmt_aisays.i18n.tokens || "tokens"));
   };
@@ -433,16 +454,17 @@
 
     var capacityText = wpcmt_aisays.i18n.cap_standard || "Standard configuration";
 
-    // Logic updated to match new slugs and prioritize specific suffixes (like lite/pro)
-    if (geminiModel.includes("3.1-pro")) {
-      capacityText = wpcmt_aisays.i18n.cap_30k_2 || "30K TPM, 2 RPM (High Reasoning)";
-    } else if (geminiModel.includes("3.8-flash")) {
-      capacityText = wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM (Latest Flagship)";
-    } else if (geminiModel.includes("3.7-flash") || geminiModel.includes("3.6-flash") || geminiModel.includes("3.5-flash") || geminiModel.includes("3-flash")) {
-      capacityText = wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM";
-    } else if (geminiModel.includes("lite")) {
+    if (geminiModel.indexOf("4-argon") !== -1) {
+      capacityText = wpcmt_aisays.i18n.cap_paid_tier || "Paid Billing Tier Required";
+    } else if (geminiModel.indexOf("pro") !== -1) {
+      capacityText = wpcmt_aisays.i18n.cap_30k_2 || "Paid Billing Tier Required (30K+ TPM)";
+    } else if (geminiModel.indexOf("3.5-flash-lite") !== -1 || geminiModel.indexOf("flash-lite-latest") !== -1) {
       capacityText = wpcmt_aisays.i18n.cap_1m_30 || "1M TPM, 30 RPM (High Volume)";
-    } else if (geminiModel.includes("flash")) {
+    } else if (geminiModel.indexOf("3.8-flash") !== -1) {
+      capacityText = wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM (May throttle on free tier)";
+    } else if (geminiModel.indexOf("lite") !== -1) {
+      capacityText = wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM (High Volume)";
+    } else if (geminiModel.indexOf("flash") !== -1) {
       capacityText = wpcmt_aisays.i18n.cap_1m_15 || "1M TPM, 15 RPM";
     }
 

@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Comet AI Says: Product Descriptions 1.4.2\n"
+"Project-Id-Version: Comet AI Says: Product Descriptions 1.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/comet-ai-says\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: D:\wamp64\www\alldemos\wp-content\plugins\comet-ai-says\comet-ai-says.php
-#: includes/AdminInterface.php:249
+#: includes/AdminInterface.php:268
 msgid "Comet AI Says: Product Descriptions"
 msgstr ""
 
@@ -40,1315 +40,1479 @@ msgstr ""
 msgid "https://wpcomet.com/"
 msgstr ""
 
-#: comet-ai-says.php:192
-#: includes/AdminInterface.php:323
+#: comet-ai-says.php:190
+#: includes/AdminInterface.php:342
 msgid "Settings"
 msgstr ""
 
-#: comet-ai-says.php:197
+#: comet-ai-says.php:195
 msgid "AI Descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:115
+#: includes/AdminInterface.php:131
 msgid "Error: "
 msgstr ""
 
-#: includes/AdminInterface.php:116
+#: includes/AdminInterface.php:132
 msgid "An error occurred while generating the description."
 msgstr ""
 
-#: includes/AdminInterface.php:117
+#: includes/AdminInterface.php:133
 msgid "Saving..."
 msgstr ""
 
-#: includes/AdminInterface.php:118
+#: includes/AdminInterface.php:134
 msgid "Saved!"
 msgstr ""
 
-#: includes/AdminInterface.php:119
+#: includes/AdminInterface.php:135
 msgid "Error saving"
 msgstr ""
 
-#: includes/AdminInterface.php:120
+#: includes/AdminInterface.php:136
 msgid "Generating..."
 msgstr ""
 
-#: includes/AdminInterface.php:121
-#: includes/AdminInterface.php:2522
+#: includes/AdminInterface.php:137
+#: includes/AdminInterface.php:2628
 msgid "Generate AI Description"
 msgstr ""
 
 #. translators: %s: Product title or name.
-#: includes/AdminInterface.php:123
+#: includes/AdminInterface.php:139
 msgid "Error saving description for: %s"
 msgstr ""
 
 #. translators: %s: Product title or name.
-#: includes/AdminInterface.php:125
+#: includes/AdminInterface.php:141
 msgid "Error generating description for: %s"
 msgstr ""
 
 #. translators: %s: Product title or name.
-#: includes/AdminInterface.php:127
+#: includes/AdminInterface.php:143
 msgid "An error occurred while generating description for: %s"
 msgstr ""
 
-#: includes/AdminInterface.php:128
+#: includes/AdminInterface.php:144
 msgid "Error loading AI description"
 msgstr ""
 
-#: includes/AdminInterface.php:129
-#: includes/ProductsTable.php:175
+#: includes/AdminInterface.php:145
+#: includes/ProductsTable.php:191
 msgid "Regenerate"
 msgstr ""
 
-#: includes/AdminInterface.php:130
-#: includes/ProductsTable.php:181
+#: includes/AdminInterface.php:146
+#: includes/ProductsTable.php:197
 msgid "Delete AI desc"
 msgstr ""
 
 #. translators: %s: Product title or name.
-#: includes/AdminInterface.php:132
+#: includes/AdminInterface.php:148
 msgid "Are you sure you want to delete the AI description for \"%s\"?"
 msgstr ""
 
-#: includes/AdminInterface.php:133
+#: includes/AdminInterface.php:149
 msgid "Deleting..."
 msgstr ""
 
 #. translators: %s: Name of the product whose AI description was deleted.
-#: includes/AdminInterface.php:135
-#: includes/AIGenerator.php:1031
+#: includes/AdminInterface.php:151
+#: includes/AIGenerator.php:1552
 msgid "AI description deleted for: %s"
 msgstr ""
 
-#: includes/AdminInterface.php:136
+#: includes/AdminInterface.php:152
 msgid "Error deleting AI description: "
 msgstr ""
 
 #. translators: %s: Product title or name.
-#: includes/AdminInterface.php:138
+#: includes/AdminInterface.php:154
 msgid "Error deleting AI description for: %s"
 msgstr ""
 
-#: includes/AdminInterface.php:145
-#: includes/AdminInterface.php:1326
-#: includes/AdminInterface.php:1366
-#: includes/AdminInterface.php:2283
-#: includes/AdminInterface.php:2316
+#: includes/AdminInterface.php:161
+#: includes/AdminInterface.php:1430
+#: includes/AdminInterface.php:1470
+#: includes/AdminInterface.php:2388
+#: includes/AdminInterface.php:2421
 msgid "Show"
 msgstr ""
 
-#: includes/AdminInterface.php:146
+#: includes/AdminInterface.php:162
 msgid "Hide"
 msgstr ""
 
-#: includes/AdminInterface.php:147
+#: includes/AdminInterface.php:163
 msgid "Applied!"
 msgstr ""
 
-#: includes/AdminInterface.php:148
-#: includes/AdminInterface.php:910
+#: includes/AdminInterface.php:164
+#: includes/AdminInterface.php:1014
 msgid "Apply Preset"
 msgstr ""
 
-#: includes/AdminInterface.php:149
+#: includes/AdminInterface.php:165
 msgid "-- Custom / Choose a Tone Preset --"
 msgstr ""
 
-#: includes/AdminInterface.php:150
-#: includes/AdminInterface.php:918
+#: includes/AdminInterface.php:166
+#: includes/AdminInterface.php:1022
 msgid "Choose from ready-to-use tone archetypes or customize manually."
 msgstr ""
 
-#: includes/AdminInterface.php:151
-#: includes/AdminInterface.php:2367
+#: includes/AdminInterface.php:167
+#: includes/AdminInterface.php:2473
 msgid "tokens"
 msgstr ""
 
-#: includes/AdminInterface.php:152
+#: includes/AdminInterface.php:168
 msgid "4000-10000 tokens for complex analysis"
 msgstr ""
 
-#: includes/AdminInterface.php:153
+#: includes/AdminInterface.php:169
 msgid "1500-5000 tokens for detailed descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:154
+#: includes/AdminInterface.php:170
 msgid "800-2500 tokens for efficient descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:155
+#: includes/AdminInterface.php:171
 msgid "1000-4000 tokens for balanced performance"
 msgstr ""
 
-#: includes/AdminInterface.php:156
+#: includes/AdminInterface.php:172
 msgid "800-2000 tokens for lightweight tasks"
 msgstr ""
 
-#: includes/AdminInterface.php:157
+#: includes/AdminInterface.php:173
 msgid "1500-4000 tokens for preview testing"
 msgstr ""
 
-#: includes/AdminInterface.php:158
+#: includes/AdminInterface.php:174
 msgid "3000-8000 tokens for pro preview"
 msgstr ""
 
-#: includes/AdminInterface.php:159
+#: includes/AdminInterface.php:175
 msgid "1000-5000 tokens for comprehensive descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:160
+#: includes/AdminInterface.php:176
 msgid "125K TPM, 5 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:161
+#: includes/AdminInterface.php:177
 msgid "250K TPM, 10 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:162
+#: includes/AdminInterface.php:178
 msgid "250K TPM, 15 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:163
+#: includes/AdminInterface.php:179
 msgid "1M TPM, 15 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:164
+#: includes/AdminInterface.php:180
 msgid "1M TPM, 30 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:165
+#: includes/AdminInterface.php:181
 msgid "Limited Free Tier"
 msgstr ""
 
-#: includes/AdminInterface.php:166
+#: includes/AdminInterface.php:182
 msgid "15K TPM, 30 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:167
+#: includes/AdminInterface.php:183
 msgid "Standard configuration"
 msgstr ""
 
-#: includes/AdminInterface.php:168
+#: includes/AdminInterface.php:184
 msgid "Generous daily token allowance with Gemini 3.5 Flash"
 msgstr ""
 
-#: includes/AdminInterface.php:169
+#: includes/AdminInterface.php:185
 msgid "Up to 1,000,000 TPM with Gemini Flash models"
 msgstr ""
 
-#: includes/AdminInterface.php:170
+#: includes/AdminInterface.php:186
 msgid "2000-6000 tokens for complex reasoning"
 msgstr ""
 
-#: includes/AdminInterface.php:171
+#: includes/AdminInterface.php:187
 msgid "2000-8000 tokens for high-quality analysis"
 msgstr ""
 
-#: includes/AdminInterface.php:172
+#: includes/AdminInterface.php:188
 msgid "30K TPM, 2 RPM"
 msgstr ""
 
-#: includes/AdminInterface.php:173
+#: includes/AdminInterface.php:189
 msgid "32K TPM, 2 RPM"
 msgstr ""
 
 #: includes/AdminInterface.php:190
+msgid "Paid Billing Tier Required"
+msgstr ""
+
+#: includes/AdminInterface.php:207
 msgid "Please select at least one product."
 msgstr ""
 
 #. translators: %d: Number of selected products.
-#: includes/AdminInterface.php:192
+#: includes/AdminInterface.php:209
 msgid "Generate AI descriptions for %d selected products?"
 msgstr ""
 
-#: includes/AdminInterface.php:193
+#: includes/AdminInterface.php:210
 msgid "Completed!"
 msgstr ""
 
 #. translators: %d: Number of products generated.
-#: includes/AdminInterface.php:195
+#: includes/AdminInterface.php:212
 msgid "Generated descriptions for %d products."
 msgstr ""
 
-#: includes/AdminInterface.php:196
+#: includes/AdminInterface.php:213
 msgid "This product already has an AI description."
 msgstr ""
 
-#: includes/AdminInterface.php:197
-#: includes/AdminInterface.php:2569
+#: includes/AdminInterface.php:214
+#: includes/AdminInterface.php:2675
 msgid "Replace Existing"
 msgstr ""
 
-#: includes/AdminInterface.php:198
-#: includes/AdminInterface.php:2571
+#: includes/AdminInterface.php:215
+#: includes/AdminInterface.php:2677
 msgid "Discard New"
 msgstr ""
 
-#: includes/AdminInterface.php:199
-#: includes/AdminInterface.php:2576
-#: includes/ProductsTable.php:169
+#: includes/AdminInterface.php:216
+#: includes/AdminInterface.php:2682
+#: includes/ProductsTable.php:185
 msgid "View AI desc"
 msgstr ""
 
-#: includes/AdminInterface.php:200
+#: includes/AdminInterface.php:217
 msgid "New AI desc"
 msgstr ""
 
-#: includes/AdminInterface.php:201
-#: includes/AdminInterface.php:2591
+#: includes/AdminInterface.php:218
+#: includes/AdminInterface.php:2697
 msgid "Close"
 msgstr ""
 
-#: includes/AdminInterface.php:202
+#: includes/AdminInterface.php:219
 msgid "Bulk generating descriptions..."
 msgstr ""
 
-#: includes/AdminInterface.php:203
+#: includes/AdminInterface.php:220
 msgid "Bulk generation complete!"
 msgstr ""
 
-#: includes/AdminInterface.php:204
+#: includes/AdminInterface.php:221
 msgid "Error during bulk generation"
 msgstr ""
 
 #. translators: %d: Number of selected products.
-#: includes/AdminInterface.php:206
+#: includes/AdminInterface.php:223
 msgid "Are you sure you want to delete AI descriptions for %d selected products?"
 msgstr ""
 
 #. translators: %d: Number of deleted product descriptions.
-#: includes/AdminInterface.php:208
+#: includes/AdminInterface.php:225
 msgid "Successfully deleted AI descriptions for %d products."
 msgstr ""
 
 #. translators: %s: Number or error details for failed deletions.
-#: includes/AdminInterface.php:210
+#: includes/AdminInterface.php:227
 msgid "Failed to delete %s AI descriptions."
 msgstr ""
 
-#: includes/AdminInterface.php:255
+#: includes/AdminInterface.php:274
 msgid "Generating descriptions..."
 msgstr ""
 
-#: includes/AdminInterface.php:259
+#: includes/AdminInterface.php:278
 msgid "Contextual WooCommerce AI descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:265
-#: includes/AdminInterface.php:1195
+#: includes/AdminInterface.php:284
+#: includes/AdminInterface.php:1299
 msgid "Toggle Light/Dark Theme"
 msgstr ""
 
-#: includes/AdminInterface.php:270
+#: includes/AdminInterface.php:289
 msgid "Toggle API Usage & Rate Limits"
 msgstr ""
 
-#: includes/AdminInterface.php:274
+#: includes/AdminInterface.php:293
 msgid "Usage"
 msgstr ""
 
-#: includes/AdminInterface.php:330
+#: includes/AdminInterface.php:349
 msgid "Product Descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:337
+#: includes/AdminInterface.php:356
 msgid "Status & Diagnostics"
 msgstr ""
 
-#: includes/AdminInterface.php:395
+#: includes/AdminInterface.php:415
 msgid "Error loading usage statistics:"
 msgstr ""
 
-#: includes/AdminInterface.php:397
+#: includes/AdminInterface.php:417
 msgid "Retry"
 msgstr ""
 
-#: includes/AdminInterface.php:435
-#: includes/AdminInterface.php:1601
-msgid "API Usage & Rate Limits"
-msgstr ""
-
-#: includes/AdminInterface.php:444
-msgid "Refresh Stats"
-msgstr ""
-
-#: includes/AdminInterface.php:450
-msgid "Total Generated: "
-msgstr ""
-
-#: includes/AdminInterface.php:461
-#: includes/AdminInterface.php:1629
-msgid "Limit Metric"
+#: includes/AdminInterface.php:460
+msgid "Live API Quota Block Detected:"
 msgstr ""
 
 #: includes/AdminInterface.php:462
-#: includes/AdminInterface.php:1631
-msgid "Used"
+msgid "Plugin is automatically routing requests to Gemini 3.6 Flash."
 msgstr ""
 
-#: includes/AdminInterface.php:463
-#: includes/AdminInterface.php:1633
-msgid "Limit"
+#: includes/AdminInterface.php:471
+#: includes/AdminInterface.php:1705
+msgid "API Usage & Rate Limits"
 msgstr ""
 
-#: includes/AdminInterface.php:464
-#: includes/AdminInterface.php:1636
+#: includes/AdminInterface.php:480
+msgid "Refresh Stats"
+msgstr ""
+
+#: includes/AdminInterface.php:486
+msgid "Total Generated: "
+msgstr ""
+
+#: includes/AdminInterface.php:497
+#: includes/AdminInterface.php:1733
+msgid "Limit Metric"
+msgstr ""
+
+#: includes/AdminInterface.php:498
+msgid "Used (Estimate)"
+msgstr ""
+
+#: includes/AdminInterface.php:499
+msgid "Limit (Plan)"
+msgstr ""
+
+#: includes/AdminInterface.php:500
+#: includes/AdminInterface.php:1740
 msgid "Capacity"
 msgstr ""
 
-#: includes/AdminInterface.php:473
-#: includes/AdminInterface.php:1675
+#: includes/AdminInterface.php:507
+msgid "Estimate Notice:"
+msgstr ""
+
+#: includes/AdminInterface.php:508
+msgid "Google's free Gemini API (generativelanguage.googleapis.com) does not provide a real-time quota inquiry endpoint for simple API keys, nor does it return standard X-RateLimit-Remaining headers on successful responses. Usage numbers shown above are tracked locally by WordPress as estimates. Live remaining tokens and official quotas are only viewable in the web dashboard at Google AI Studio."
+msgstr ""
+
+#: includes/AdminInterface.php:514
+#: includes/AdminInterface.php:1779
 msgid "API Quota Status"
 msgstr ""
 
-#: includes/AdminInterface.php:474
-#: includes/AdminInterface.php:1678
-msgid "Minute limits reset every 60 seconds. Daily limits reset every 24 hours (UTC)."
+#: includes/AdminInterface.php:515
+msgid "Estimates are tracked locally in WordPress. Minute limits reset every 60s; daily limits reset at midnight UTC/Pacific."
 msgstr ""
 
-#: includes/AdminInterface.php:475
+#: includes/AdminInterface.php:516
 msgid "Active Provider: "
 msgstr ""
 
-#: includes/AdminInterface.php:482
-msgid "Open Dashboard"
+#: includes/AdminInterface.php:523
+#: includes/AdminInterface.php:1919
+msgid "View Live Quota on Google AI Studio"
 msgstr ""
 
-#: includes/AdminInterface.php:551
-#: includes/AIGenerator.php:929
-#: includes/AIGenerator.php:1021
-#: includes/AIGenerator.php:1054
+#: includes/AdminInterface.php:529
+msgid "Switch to Flash-Lite (500 RPD)"
+msgstr ""
+
+#: includes/AdminInterface.php:534
+msgid "Choose Another Model"
+msgstr ""
+
+#: includes/AdminInterface.php:544
+msgid "Important Model Quota & Billing Footnotes (Click to expand)"
+msgstr ""
+
+#: includes/AdminInterface.php:548
+msgid "Gemini 3.8 Flash & 3.7 Flash:"
+msgstr ""
+
+#: includes/AdminInterface.php:548
+msgid "On Google's free tier, Gemini 3.8 Flash and 3.7 Flash are severely capped at only 20 requests per day (limit: 20 RPD, 5 RPM) with mandatory reasoning. When exceeded, Google returns HTTP 429 and locks the model for up to 24 hours. The plugin automatically routes to Gemini 3.6 Flash."
+msgstr ""
+
+#: includes/AdminInterface.php:549
+msgid "Gemini 4 Argon & Gemini 3.1 Pro:"
+msgstr ""
+
+#: includes/AdminInterface.php:549
+msgid "Gemini 4 Argon has NO free tier (0 free requests/day). It strictly requires a Paid Google AI billing account (pay-as-you-go). Calling Argon with a free-tier key returns billing errors."
+msgstr ""
+
+#: includes/AdminInterface.php:550
+msgid "Gemini 3.6 Flash & 3.5 Flash-Lite (Recommended Default):"
+msgstr ""
+
+#: includes/AdminInterface.php:550
+msgid "Full production free tier supported by Google (up to 1,500 requests/day, 15-30 RPM) delivering fast ~2-3s generation without the severe 20-request daily cap."
+msgstr ""
+
+#: includes/AdminInterface.php:584
+msgid "Switched to Gemini 3.5 Flash-Lite"
+msgstr ""
+
+#: includes/AdminInterface.php:585
+msgid "High-volume 500 requests/day quota is now active."
+msgstr ""
+
+#: includes/AdminInterface.php:597
+msgid "Switch Failed"
+msgstr ""
+
+#: includes/AdminInterface.php:598
+msgid "Could not switch model. Please check settings."
+msgstr ""
+
+#: includes/AdminInterface.php:655
+#: includes/AIGenerator.php:1450
+#: includes/AIGenerator.php:1542
+#: includes/AIGenerator.php:1575
 msgid "Product not found"
 msgstr ""
 
 #. translators: %s: Product name.
-#: includes/AdminInterface.php:566
+#: includes/AdminInterface.php:670
 msgid "Generated for: %s"
 msgstr ""
 
-#: includes/AdminInterface.php:570
+#: includes/AdminInterface.php:674
 msgid "Generation failed"
 msgstr ""
 
 #. translators: 1: Product name, 2: Error message details.
-#: includes/AdminInterface.php:575
+#: includes/AdminInterface.php:679
 msgid "Generation failed for %1$s: %2$s"
 msgstr ""
 
-#: includes/AdminInterface.php:600
+#: includes/AdminInterface.php:704
 msgid "Select Gemini Model"
 msgstr ""
 
-#: includes/AdminInterface.php:650
+#: includes/AdminInterface.php:754
 msgid "🚀 Active Model Capacity:"
 msgstr ""
 
-#: includes/AdminInterface.php:655
+#: includes/AdminInterface.php:759
 msgid "Model Availability Tip"
 msgstr ""
 
-#: includes/AdminInterface.php:658
+#: includes/AdminInterface.php:762
 msgid "API Availability Tip:"
 msgstr ""
 
-#: includes/AdminInterface.php:659
+#: includes/AdminInterface.php:763
 msgid "Google API model rollouts vary by API key tier and region. If your key encounters an unsupported model error on a pinned version, select"
 msgstr ""
 
-#: includes/AdminInterface.php:661
+#: includes/AdminInterface.php:765
 msgid "to automatically route to the newest model supported by your account."
 msgstr ""
 
-#: includes/AdminInterface.php:678
+#: includes/AdminInterface.php:782
 msgid "Select OpenAI Model"
 msgstr ""
 
-#: includes/AdminInterface.php:727
+#: includes/AdminInterface.php:831
 msgid "Recommended:"
 msgstr ""
 
-#: includes/AdminInterface.php:728
+#: includes/AdminInterface.php:832
 msgid "GPT-4o or GPT-4o Mini for fast, vision-enabled product descriptions."
 msgstr ""
 
-#: includes/AdminInterface.php:740
+#: includes/AdminInterface.php:844
 msgid "Display Mode"
 msgstr ""
 
-#: includes/AdminInterface.php:747
+#: includes/AdminInterface.php:851
 msgid "Automatic - Hook into product page"
 msgstr ""
 
-#: includes/AdminInterface.php:750
+#: includes/AdminInterface.php:854
 msgid "Manual - Shortcode only"
 msgstr ""
 
-#: includes/AdminInterface.php:755
+#: includes/AdminInterface.php:859
 msgid "Choose how AI descriptions are displayed on single product pages."
 msgstr ""
 
-#: includes/AdminInterface.php:764
+#: includes/AdminInterface.php:868
 msgid "Display Position"
 msgstr ""
 
-#: includes/AdminInterface.php:771
+#: includes/AdminInterface.php:875
 msgid "After short description"
 msgstr ""
 
-#: includes/AdminInterface.php:774
+#: includes/AdminInterface.php:878
 msgid "After main product description"
 msgstr ""
 
-#: includes/AdminInterface.php:777
+#: includes/AdminInterface.php:881
 msgid "After product tabs"
 msgstr ""
 
-#: includes/AdminInterface.php:780
+#: includes/AdminInterface.php:884
 msgid "Bottom of product page"
 msgstr ""
 
-#: includes/AdminInterface.php:791
+#: includes/AdminInterface.php:895
 msgid "Shortcode"
 msgstr ""
 
-#: includes/AdminInterface.php:803
+#: includes/AdminInterface.php:907
 msgid "Shortcode copied to clipboard!"
 msgstr ""
 
-#: includes/AdminInterface.php:804
+#: includes/AdminInterface.php:908
 msgid "Copy"
 msgstr ""
 
-#: includes/AdminInterface.php:809
+#: includes/AdminInterface.php:913
 msgid "Use this shortcode anywhere in Elementor, Gutenberg, or theme templates."
 msgstr ""
 
-#: includes/AdminInterface.php:822
+#: includes/AdminInterface.php:926
 msgid "Description Language"
 msgstr ""
 
-#: includes/AdminInterface.php:835
-#: includes/AdminInterface.php:2513
+#: includes/AdminInterface.php:939
+#: includes/AdminInterface.php:2619
 msgid "Custom Language"
 msgstr ""
 
-#: includes/AdminInterface.php:846
+#: includes/AdminInterface.php:950
 msgid "Custom Language Name"
 msgstr ""
 
-#: includes/AdminInterface.php:853
+#: includes/AdminInterface.php:957
 msgid "e.g., Swedish, Polish, Greek"
 msgstr ""
 
-#: includes/AdminInterface.php:862
-#: includes/AdminInterface.php:1014
+#: includes/AdminInterface.php:966
+#: includes/AdminInterface.php:1118
 msgid "Product title / name"
 msgstr ""
 
-#: includes/AdminInterface.php:863
-#: includes/AdminInterface.php:1015
+#: includes/AdminInterface.php:967
+#: includes/AdminInterface.php:1119
 msgid "Existing product short description"
 msgstr ""
 
-#: includes/AdminInterface.php:864
-#: includes/AdminInterface.php:1016
+#: includes/AdminInterface.php:968
+#: includes/AdminInterface.php:1120
 msgid "Product categories separated by commas"
 msgstr ""
 
-#: includes/AdminInterface.php:865
-#: includes/AdminInterface.php:1017
+#: includes/AdminInterface.php:969
+#: includes/AdminInterface.php:1121
 msgid "Product tags list"
 msgstr ""
 
-#: includes/AdminInterface.php:866
-#: includes/AdminInterface.php:1018
+#: includes/AdminInterface.php:970
+#: includes/AdminInterface.php:1122
 msgid "WooCommerce attributes & specifications"
 msgstr ""
 
-#: includes/AdminInterface.php:867
-#: includes/AdminInterface.php:1019
+#: includes/AdminInterface.php:971
+#: includes/AdminInterface.php:1123
 msgid "AI visual inspection context of featured image"
 msgstr ""
 
-#: includes/AdminInterface.php:868
-#: includes/AdminInterface.php:1020
+#: includes/AdminInterface.php:972
+#: includes/AdminInterface.php:1124
 msgid "Opening language instructions"
 msgstr ""
 
-#: includes/AdminInterface.php:869
-#: includes/AdminInterface.php:1021
+#: includes/AdminInterface.php:973
+#: includes/AdminInterface.php:1125
 msgid "Format & tone guidelines"
 msgstr ""
 
-#: includes/AdminInterface.php:870
-#: includes/AdminInterface.php:1022
+#: includes/AdminInterface.php:974
+#: includes/AdminInterface.php:1126
 msgid "Store name or domain branding context"
 msgstr ""
 
-#: includes/AdminInterface.php:894
+#: includes/AdminInterface.php:998
 msgid "Prompt Preset Library:"
 msgstr ""
 
-#: includes/AdminInterface.php:899
+#: includes/AdminInterface.php:1003
 msgid "-- Choose a Tone Preset --"
 msgstr ""
 
-#: includes/AdminInterface.php:929
+#: includes/AdminInterface.php:1033
 msgid "Quick Insert Template Variables:"
 msgstr ""
 
-#: includes/AdminInterface.php:936
+#: includes/AdminInterface.php:1040
 msgid "Guide"
 msgstr ""
 
-#: includes/AdminInterface.php:949
+#: includes/AdminInterface.php:1053
 msgid "Prompt Variables Reference Guide"
 msgstr ""
 
-#: includes/AdminInterface.php:952
+#: includes/AdminInterface.php:1056
 msgid "Click any variable pill to insert directly at cursor"
 msgstr ""
 
-#: includes/AdminInterface.php:983
+#: includes/AdminInterface.php:1087
 msgid "Live Prompt Preview:"
 msgstr ""
 
-#: includes/AdminInterface.php:985
+#: includes/AdminInterface.php:1089
 msgid "Preview Mode"
 msgstr ""
 
-#: includes/AdminInterface.php:1001
+#: includes/AdminInterface.php:1105
 msgid "Customize prompt instructions and layout per store tone."
 msgstr ""
 
-#: includes/AdminInterface.php:1005
+#: includes/AdminInterface.php:1109
 msgid "Reset to Default Template"
 msgstr ""
 
-#: includes/AdminInterface.php:1029
+#: includes/AdminInterface.php:1133
 msgid "Prompt Variables Guide"
 msgstr ""
 
-#: includes/AdminInterface.php:1034
+#: includes/AdminInterface.php:1138
 msgid "Click any variable pill to insert it directly into your prompt template:"
 msgstr ""
 
-#: includes/AdminInterface.php:1063
+#: includes/AdminInterface.php:1167
 msgid "API Setup Guide"
 msgstr ""
 
-#: includes/AdminInterface.php:1067
+#: includes/AdminInterface.php:1171
 msgid "Active"
 msgstr ""
 
-#: includes/AdminInterface.php:1074
+#: includes/AdminInterface.php:1178
 msgid "Google Gemini"
 msgstr ""
 
-#: includes/AdminInterface.php:1076
+#: includes/AdminInterface.php:1180
 msgid "Free Tier"
 msgstr ""
 
-#: includes/AdminInterface.php:1079
+#: includes/AdminInterface.php:1183
 msgid "Get a 100% free API key with 15 requests/min and 1M tokens/min."
 msgstr ""
 
-#: includes/AdminInterface.php:1083
+#: includes/AdminInterface.php:1187
 msgid "Get Google AI Studio Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1093
+#: includes/AdminInterface.php:1197
 msgid "OpenAI GPT"
 msgstr ""
 
-#: includes/AdminInterface.php:1095
+#: includes/AdminInterface.php:1199
+#: includes/Config.php:414
+#: includes/Config.php:457
 msgid "Paid Tier"
 msgstr ""
 
-#: includes/AdminInterface.php:1098
+#: includes/AdminInterface.php:1202
 msgid "Requires an OpenAI platform account with prepaid billing credits."
 msgstr ""
 
-#: includes/AdminInterface.php:1102
+#: includes/AdminInterface.php:1206
 msgid "Get OpenAI API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1119
+#: includes/AdminInterface.php:1223
 msgid "Resources & Support"
 msgstr ""
 
-#: includes/AdminInterface.php:1124
+#: includes/AdminInterface.php:1228
 msgid "Need assistance, custom model tuning, or want to report feedback?"
 msgstr ""
 
-#: includes/AdminInterface.php:1129
+#: includes/AdminInterface.php:1233
 msgid "Documentation"
 msgstr ""
 
-#: includes/AdminInterface.php:1134
+#: includes/AdminInterface.php:1238
 msgid "Contact Support"
 msgstr ""
 
-#: includes/AdminInterface.php:1140
+#: includes/AdminInterface.php:1244
 msgid "Handcrafted by WpComet"
 msgstr ""
 
-#: includes/AdminInterface.php:1189
+#: includes/AdminInterface.php:1293
 msgid "Comet AI Says"
 msgstr ""
 
-#: includes/AdminInterface.php:1210
+#: includes/AdminInterface.php:1314
 msgid "Welcome to Comet AI Says!"
 msgstr ""
 
-#: includes/AdminInterface.php:1213
+#: includes/AdminInterface.php:1317
 msgid "Connect your AI engine to start generating contextual product copy for WooCommerce in seconds."
 msgstr ""
 
-#: includes/AdminInterface.php:1219
+#: includes/AdminInterface.php:1323
 msgid "1. Provider"
 msgstr ""
 
-#: includes/AdminInterface.php:1224
+#: includes/AdminInterface.php:1328
 msgid "2. API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1229
+#: includes/AdminInterface.php:1333
 msgid "3. Ready"
 msgstr ""
 
-#: includes/AdminInterface.php:1246
+#: includes/AdminInterface.php:1350
 msgid "1. Choose AI Engine"
 msgstr ""
 
-#: includes/AdminInterface.php:1268
+#: includes/AdminInterface.php:1372
 msgid "High-speed multimodal vision with 15 RPM / 1M TPM free tier. Ideal for catalog copy."
 msgstr ""
 
-#: includes/AdminInterface.php:1273
+#: includes/AdminInterface.php:1377
 msgid "Recommended (Free Tier)"
 msgstr ""
 
-#: includes/AdminInterface.php:1295
+#: includes/AdminInterface.php:1399
 msgid "Connect your OpenAI developer account to generate copy via GPT-4o or GPT-4o mini."
 msgstr ""
 
-#: includes/AdminInterface.php:1300
+#: includes/AdminInterface.php:1404
 msgid "Paid Platform Tier"
 msgstr ""
 
-#: includes/AdminInterface.php:1310
+#: includes/AdminInterface.php:1414
 msgid "2. Google Gemini API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1320
+#: includes/AdminInterface.php:1424
 msgid "Paste your Gemini API key (AIzaSy...)"
 msgstr ""
 
-#: includes/AdminInterface.php:1323
-#: includes/AdminInterface.php:1363
-#: includes/AdminInterface.php:2280
-#: includes/AdminInterface.php:2313
+#: includes/AdminInterface.php:1427
+#: includes/AdminInterface.php:1467
+#: includes/AdminInterface.php:2385
+#: includes/AdminInterface.php:2418
 msgid "Show API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1335
+#: includes/AdminInterface.php:1439
 msgid "Get your free API key in under 60 seconds from Google AI Studio (no credit card needed)."
 msgstr ""
 
-#: includes/AdminInterface.php:1339
+#: includes/AdminInterface.php:1443
 msgid "Get Free Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1350
+#: includes/AdminInterface.php:1454
 msgid "2. OpenAI API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:1360
+#: includes/AdminInterface.php:1464
 msgid "Paste your OpenAI API key (sk-...)"
 msgstr ""
 
-#: includes/AdminInterface.php:1375
+#: includes/AdminInterface.php:1479
 msgid "Get your API secret key from your OpenAI Platform account dashboard."
 msgstr ""
 
-#: includes/AdminInterface.php:1379
+#: includes/AdminInterface.php:1483
 msgid "OpenAI Keys"
 msgstr ""
 
-#: includes/AdminInterface.php:1391
+#: includes/AdminInterface.php:1495
 msgid "Optimized defaults are already configured: Gemini 3.6 Flash engine, 1500 max tokens, contextual spec extraction, and safe WooCommerce custom field isolation."
 msgstr ""
 
-#: includes/AdminInterface.php:1398
+#: includes/AdminInterface.php:1502
 msgid "Save & Start Generating"
 msgstr ""
 
-#: includes/AdminInterface.php:1404
+#: includes/AdminInterface.php:1508
 msgid "Skip setup for now & go to Settings"
 msgstr ""
 
-#: includes/AdminInterface.php:1413
+#: includes/AdminInterface.php:1517
 msgid "Safe Storage"
 msgstr ""
 
-#: includes/AdminInterface.php:1414
+#: includes/AdminInterface.php:1518
 msgid "Never touches original text"
 msgstr ""
 
-#: includes/AdminInterface.php:1417
+#: includes/AdminInterface.php:1521
 msgid "Fast Processing"
 msgstr ""
 
-#: includes/AdminInterface.php:1418
+#: includes/AdminInterface.php:1522
 msgid "Single or bulk generation"
 msgstr ""
 
-#: includes/AdminInterface.php:1421
+#: includes/AdminInterface.php:1525
 msgid "Multi-Language"
 msgstr ""
 
-#: includes/AdminInterface.php:1422
+#: includes/AdminInterface.php:1526
 msgid "14+ languages supported"
 msgstr ""
 
-#: includes/AdminInterface.php:1502
+#: includes/AdminInterface.php:1606
 msgid "Bulk Generation Progress:"
 msgstr ""
 
-#: includes/AdminInterface.php:1507
+#: includes/AdminInterface.php:1611
 msgid "Stop Generation"
 msgstr ""
 
-#: includes/AdminInterface.php:1520
+#: includes/AdminInterface.php:1624
 msgid "Search Products"
 msgstr ""
 
-#: includes/AdminInterface.php:1533
+#: includes/AdminInterface.php:1637
 msgid "AI Generated Description"
 msgstr ""
 
-#: includes/AdminInterface.php:1547
+#: includes/AdminInterface.php:1651
 msgid "Copy Description"
 msgstr ""
 
-#: includes/AdminInterface.php:1550
+#: includes/AdminInterface.php:1654
 msgid "Close Preview"
 msgstr ""
 
 #. translators: %s: Formatted total number of generated descriptions (HTML strong tag).
-#: includes/AdminInterface.php:1615
+#: includes/AdminInterface.php:1719
 msgid "Total Generated: %s"
 msgstr ""
 
-#: includes/AdminInterface.php:1642
-#: includes/AdminInterface.php:1783
+#: includes/AdminInterface.php:1735
+msgid "Used"
+msgstr ""
+
+#: includes/AdminInterface.php:1737
+msgid "Limit"
+msgstr ""
+
+#: includes/AdminInterface.php:1746
+#: includes/AdminInterface.php:1884
 msgid "Requests/Minute"
 msgstr ""
 
-#: includes/AdminInterface.php:1642
-#: includes/AdminInterface.php:1643
-#: includes/AdminInterface.php:1784
-#: includes/AdminInterface.php:1793
+#: includes/AdminInterface.php:1746
+#: includes/AdminInterface.php:1747
+#: includes/AdminInterface.php:1885
+#: includes/AdminInterface.php:1894
 msgid "Resets every 60s"
 msgstr ""
 
-#: includes/AdminInterface.php:1643
-#: includes/AdminInterface.php:1792
+#: includes/AdminInterface.php:1747
+#: includes/AdminInterface.php:1893
 msgid "Tokens/Minute"
 msgstr ""
 
-#: includes/AdminInterface.php:1644
-#: includes/AdminInterface.php:1801
+#: includes/AdminInterface.php:1748
+#: includes/AdminInterface.php:1902
 msgid "Requests/Day"
 msgstr ""
 
-#: includes/AdminInterface.php:1644
-#: includes/AdminInterface.php:1802
+#: includes/AdminInterface.php:1748
+#: includes/AdminInterface.php:1903
 msgid "Resets every 24h"
 msgstr ""
 
-#: includes/AdminInterface.php:1681
+#: includes/AdminInterface.php:1782
+msgid "Minute limits reset every 60 seconds. Daily limits reset every 24 hours (UTC)."
+msgstr ""
+
+#: includes/AdminInterface.php:1785
 msgid "Active Provider:"
 msgstr ""
 
-#: includes/AdminInterface.php:1689
-#: includes/AdminInterface.php:1815
+#: includes/AdminInterface.php:1793
 msgid "Open Google AI Studio"
 msgstr ""
 
-#: includes/AdminInterface.php:1695
+#: includes/AdminInterface.php:1799
 msgid "Open OpenAI Usage Dashboard"
 msgstr ""
 
-#: includes/AdminInterface.php:1815
+#: includes/AdminInterface.php:1919
 msgid "Open OpenAI Dashboard"
 msgstr ""
 
-#: includes/AdminInterface.php:1895
+#: includes/AdminInterface.php:2000
 msgid "Default settings have been restored successfully."
 msgstr ""
 
-#: includes/AdminInterface.php:1946
-#: includes/AdminInterface.php:2714
-#: includes/AIGenerator.php:918
-#: includes/AIGenerator.php:953
-#: includes/AIGenerator.php:985
-#: includes/AIGenerator.php:1010
-#: includes/AIGenerator.php:1043
+#: includes/AdminInterface.php:2051
+#: includes/AdminInterface.php:2820
+#: includes/AdminInterface.php:2832
+#: includes/AIGenerator.php:1439
+#: includes/AIGenerator.php:1474
+#: includes/AIGenerator.php:1506
+#: includes/AIGenerator.php:1531
+#: includes/AIGenerator.php:1564
 msgid "Permission denied."
 msgstr ""
 
-#: includes/AdminInterface.php:1950
-#: includes/AIGenerator.php:922
-#: includes/AIGenerator.php:989
-#: includes/AIGenerator.php:1014
-#: includes/AIGenerator.php:1047
+#: includes/AdminInterface.php:2055
+#: includes/AIGenerator.php:1443
+#: includes/AIGenerator.php:1510
+#: includes/AIGenerator.php:1535
+#: includes/AIGenerator.php:1568
 msgid "Product ID is required"
 msgstr ""
 
-#: includes/AdminInterface.php:1955
+#: includes/AdminInterface.php:2060
 msgid "Invalid product ID"
 msgstr ""
 
-#: includes/AdminInterface.php:1974
-#: includes/AdminInterface.php:2025
-#: includes/AdminInterface.php:2663
-#: includes/AdminInterface.php:2710
+#: includes/AdminInterface.php:2079
+#: includes/AdminInterface.php:2130
+#: includes/AdminInterface.php:2769
+#: includes/AdminInterface.php:2816
 msgid "Security check failed"
 msgstr ""
 
-#: includes/AdminInterface.php:2038
+#: includes/AdminInterface.php:2143
 msgid "AI Product Descriptions Settings"
 msgstr ""
 
-#: includes/AdminInterface.php:2039
+#: includes/AdminInterface.php:2144
 msgid "AI Says Descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:2047
+#: includes/AdminInterface.php:2152
 msgid "AI Product Descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:2048
+#: includes/AdminInterface.php:2153
 msgid "AI Says Product Descriptions"
 msgstr ""
 
-#: includes/AdminInterface.php:2233
+#: includes/AdminInterface.php:2338
 msgid "AI Engine & Authentication"
 msgstr ""
 
-#: includes/AdminInterface.php:2241
+#: includes/AdminInterface.php:2346
 msgid "AI Provider"
 msgstr ""
 
-#: includes/AdminInterface.php:2248
+#: includes/AdminInterface.php:2353
 msgid "Google Gemini (Recommended - Free Tier)"
 msgstr ""
 
-#: includes/AdminInterface.php:2251
+#: includes/AdminInterface.php:2356
 msgid "OpenAI GPT (Paid Tier)"
 msgstr ""
 
-#: includes/AdminInterface.php:2256
+#: includes/AdminInterface.php:2361
 msgid "Choose which AI provider generates descriptions for your store catalog."
 msgstr ""
 
-#: includes/AdminInterface.php:2266
+#: includes/AdminInterface.php:2371
 msgid "Gemini API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:2277
+#: includes/AdminInterface.php:2382
 msgid "Paste your Gemini API key"
 msgstr ""
 
-#: includes/AdminInterface.php:2287
+#: includes/AdminInterface.php:2392
 msgid "Get your free API key from"
 msgstr ""
 
-#: includes/AdminInterface.php:2289
+#: includes/AdminInterface.php:2394
 msgid "Google AI Studio"
 msgstr ""
 
-#: includes/AdminInterface.php:2299
+#: includes/AdminInterface.php:2404
 msgid "OpenAI API Key"
 msgstr ""
 
-#: includes/AdminInterface.php:2310
+#: includes/AdminInterface.php:2415
 msgid "Paste your OpenAI API key"
 msgstr ""
 
-#: includes/AdminInterface.php:2320
+#: includes/AdminInterface.php:2425
 msgid "Get your API key from"
 msgstr ""
 
-#: includes/AdminInterface.php:2322
+#: includes/AdminInterface.php:2427
 msgid "OpenAI Platform"
 msgstr ""
 
-#: includes/AdminInterface.php:2332
+#: includes/AdminInterface.php:2437
 msgid "Gemini Model"
 msgstr ""
 
-#: includes/AdminInterface.php:2344
+#: includes/AdminInterface.php:2449
 msgid "OpenAI Model"
 msgstr ""
 
-#: includes/AdminInterface.php:2355
+#: includes/AdminInterface.php:2460
 msgid "Max Response Tokens"
 msgstr ""
 
-#: includes/AdminInterface.php:2372
+#: includes/AdminInterface.php:2478
 msgid "Maximum tokens allowed per description (recommended: 1500 tokens)."
 msgstr ""
 
-#: includes/AdminInterface.php:2381
+#: includes/AdminInterface.php:2487
 msgid "AI Webhook URL"
 msgstr ""
 
-#: includes/AdminInterface.php:2388
+#: includes/AdminInterface.php:2494
 msgid "https://your-webhook-endpoint.com/api"
 msgstr ""
 
-#: includes/AdminInterface.php:2390
+#: includes/AdminInterface.php:2496
 msgid "Optional: Dispatches description generation payloads to Zapier, Make, or custom webhook endpoints."
 msgstr ""
 
-#: includes/AdminInterface.php:2399
+#: includes/AdminInterface.php:2505
 msgid "Skipped or need to reconfigure API keys?"
 msgstr ""
 
-#: includes/AdminInterface.php:2402
+#: includes/AdminInterface.php:2508
 msgid "Restart setup wizard"
 msgstr ""
 
-#: includes/AdminInterface.php:2405
+#: includes/AdminInterface.php:2511
 msgid "Restart Onboarding"
 msgstr ""
 
-#: includes/AdminInterface.php:2414
+#: includes/AdminInterface.php:2520
 msgid "Store Display & Placement"
 msgstr ""
 
-#: includes/AdminInterface.php:2425
+#: includes/AdminInterface.php:2531
 msgid "Prompt Template"
 msgstr ""
 
-#: includes/AdminInterface.php:2437
+#: includes/AdminInterface.php:2543
 msgid "Save Changes"
 msgstr ""
 
-#: includes/AdminInterface.php:2440
+#: includes/AdminInterface.php:2546
 msgid "Are you sure you want to restore all settings to default values?"
 msgstr ""
 
-#: includes/AdminInterface.php:2441
+#: includes/AdminInterface.php:2547
 msgid "Restore Defaults"
 msgstr ""
 
-#: includes/AdminInterface.php:2447
+#: includes/AdminInterface.php:2553
 msgid "Filter settings..."
 msgstr ""
 
-#: includes/AdminInterface.php:2473
+#: includes/AdminInterface.php:2579
 msgid "AI Product Description"
 msgstr ""
 
-#: includes/AdminInterface.php:2495
+#: includes/AdminInterface.php:2601
 msgid "AI Provider:"
 msgstr ""
 
-#: includes/AdminInterface.php:2501
+#: includes/AdminInterface.php:2607
 msgid "Language for this product:"
 msgstr ""
 
-#: includes/AdminInterface.php:2504
+#: includes/AdminInterface.php:2610
 msgid "Use Global Setting"
 msgstr ""
 
 #. translators: %s: AI provider or model name.
-#: includes/AdminInterface.php:2527
+#: includes/AdminInterface.php:2633
 msgid "Generating with %s..."
 msgstr ""
 
-#: includes/AdminInterface.php:2540
+#: includes/AdminInterface.php:2646
 msgid "Save AI Description"
 msgstr ""
 
-#: includes/AdminInterface.php:2545
+#: includes/AdminInterface.php:2651
 msgid "Delete AI Description"
 msgstr ""
 
-#: includes/AdminInterface.php:2555
+#: includes/AdminInterface.php:2661
 msgid "AI Description Already Exists"
 msgstr ""
 
-#: includes/AdminInterface.php:2557
+#: includes/AdminInterface.php:2663
 msgid "This product already has an AI description. What would you like to do?"
 msgstr ""
 
-#: includes/AdminInterface.php:2561
+#: includes/AdminInterface.php:2667
 msgid "New Description:"
 msgstr ""
 
-#: includes/AdminInterface.php:2585
+#: includes/AdminInterface.php:2691
 msgid "Existing AI Description"
 msgstr ""
 
-#: includes/AdminInterface.php:2647
+#: includes/AdminInterface.php:2753
 msgid "WooCommerce is required for this page to work."
 msgstr ""
 
-#: includes/AdminInterface.php:2673
+#: includes/AdminInterface.php:2779
 msgid "Invalid product IDs"
 msgstr ""
 
-#: includes/AIGenerator.php:63
+#. translators: %s: model name
+#: includes/AdminInterface.php:2847
+msgid "Model switched to %s."
+msgstr ""
+
+#: includes/AIGenerator.php:73
 msgid "Invalid product."
 msgstr ""
 
-#: includes/AIGenerator.php:67
+#: includes/AIGenerator.php:87
 msgid "API key is missing. Please configure your API key in Settings."
 msgstr ""
 
-#: includes/AIGenerator.php:136
+#: includes/AIGenerator.php:156
 msgid "No short description provided"
 msgstr ""
 
-#: includes/AIGenerator.php:137
+#: includes/AIGenerator.php:157
 msgid "No categories"
 msgstr ""
 
-#: includes/AIGenerator.php:138
+#: includes/AIGenerator.php:158
 msgid "No tags"
 msgstr ""
 
-#: includes/AIGenerator.php:140
+#: includes/AIGenerator.php:160
 msgid "No specifications provided"
 msgstr ""
 
-#: includes/AIGenerator.php:141
+#: includes/AIGenerator.php:161
 msgid "No image analysis available"
 msgstr ""
 
-#: includes/AIGenerator.php:190
+#: includes/AIGenerator.php:210
 msgid "No featured image available for analysis."
 msgstr ""
 
-#: includes/AIGenerator.php:195
+#: includes/AIGenerator.php:215
 msgid "Featured image could not be processed."
 msgstr ""
 
 #. translators: %s: Alternative text for the product image.
-#: includes/AIGenerator.php:204
+#: includes/AIGenerator.php:224
 msgid "Image alt text: \"%s\". "
 msgstr ""
 
 #. translators: %s: Caption for the product image.
-#: includes/AIGenerator.php:208
+#: includes/AIGenerator.php:228
 msgid "Image caption: \"%s\". "
 msgstr ""
 
-#: includes/AIGenerator.php:211
+#: includes/AIGenerator.php:231
 msgid "The product has a featured image showing the actual item. Incorporate visual cues from the image into the description."
 msgstr ""
 
-#: includes/AIGenerator.php:357
-msgid "Google AI service is currently experiencing temporary high demand for this model. Please try again in a moment, or switch to Gemini 3.5 Flash or Gemini 2.5 Flash in Settings."
+#. translators: %d: Timeout threshold in seconds.
+#: includes/AIGenerator.php:330
+msgid "timed out after %ds"
 msgstr ""
 
-#: includes/AIGenerator.php:360
-msgid "Gemini API quota exceeded for the selected model. Try switching to Gemini 3.5 Flash or check your limits at https://ai.google.dev/gemini-api/docs/rate-limits"
+#: includes/AIGenerator.php:334
+msgid "HTTP 503 high demand"
 msgstr ""
 
-#: includes/AIGenerator.php:939
-#: includes/AIGenerator.php:1081
+#: includes/AIGenerator.php:338
+msgid "HTTP 429 quota limit"
+msgstr ""
+
+#: includes/AIGenerator.php:342
+msgid "HTTP 404 model unavailable"
+msgstr ""
+
+#: includes/AIGenerator.php:349
+msgid "request failed"
+msgstr ""
+
+#: includes/AIGenerator.php:514
+msgid "HTTP 429 quota limit (active)"
+msgstr ""
+
+#. translators: 1: Model ID, 2: Upstream error message, 3: Fallback attempt summary.
+#: includes/AIGenerator.php:708
+msgid "Model %1$s is temporarily experiencing high demand (%2$s).%3$s"
+msgstr ""
+
+#. translators: 1: Model ID, 2: Upstream error message, 3: Fallback attempt summary.
+#: includes/AIGenerator.php:718
+msgid "Quota exceeded for %1$s (%2$s). Try Gemini 3.6 Flash or Gemini 3.5 Flash-Lite in Settings.%3$s"
+msgstr ""
+
+#. translators: 1: Original selected model name, 2: Reason fallback triggered.
+#: includes/AIGenerator.php:1348
+msgid "fallback: %1$s %2$s"
+msgstr ""
+
+#: includes/AIGenerator.php:1350
+msgid "fallback"
+msgstr ""
+
+#: includes/AIGenerator.php:1460
+#: includes/AIGenerator.php:1602
 msgid "Check your API key and provider settings."
 msgstr ""
 
 #. translators: %s: Error message details.
-#: includes/AIGenerator.php:941
+#: includes/AIGenerator.php:1462
 msgid "Failed to generate description: %s"
 msgstr ""
 
-#: includes/AIGenerator.php:957
+#: includes/AIGenerator.php:1478
 msgid "Missing required fields"
 msgstr ""
 
-#: includes/AIGenerator.php:964
+#: includes/AIGenerator.php:1485
 msgid "Cannot save invalid content or error messages as an AI description."
 msgstr ""
 
-#: includes/AIGenerator.php:974
+#: includes/AIGenerator.php:1495
 msgid "Description saved successfully"
 msgstr ""
 
-#: includes/AIGenerator.php:998
+#: includes/AIGenerator.php:1519
 msgid "No AI description found"
 msgstr ""
 
 #. translators: 1: Name of the product, 2: AI model identifier.
-#: includes/AIGenerator.php:1076
+#: includes/AIGenerator.php:1597
 msgid "AI description generated and saved for: %1$s via %2$s"
 msgstr ""
 
 #. translators: 1: Name of the product, 2: Error message details.
-#: includes/AIGenerator.php:1083
+#: includes/AIGenerator.php:1604
 msgid "Failed to generate description for %1$s: %2$s"
 msgstr ""
 
-#: includes/Config.php:214
+#: includes/Config.php:221
 msgid "Default (Balanced & Engaging)"
 msgstr ""
 
-#: includes/Config.php:215
+#: includes/Config.php:222
 msgid "Standard versatile e-commerce copy balancing features, benefits, and clean HTML formatting."
 msgstr ""
 
-#: includes/Config.php:219
+#: includes/Config.php:226
 msgid "Luxury & Elegant"
 msgstr ""
 
-#: includes/Config.php:220
+#: includes/Config.php:227
 msgid "Sophisticated, sensory, and aspirational copy emphasizing exclusivity, premium craftsmanship, and elegance."
 msgstr ""
 
-#: includes/Config.php:239
+#: includes/Config.php:246
 msgid "Short & Punchy (Social & Mobile)"
 msgstr ""
 
-#: includes/Config.php:240
+#: includes/Config.php:247
 msgid "Bite-sized, high-energy, mobile-optimized descriptions designed for fast scanning and quick conversions."
 msgstr ""
 
-#: includes/Config.php:259
+#: includes/Config.php:266
 msgid "Technical & Specs-Focused"
 msgstr ""
 
-#: includes/Config.php:260
+#: includes/Config.php:267
 msgid "Structured, authoritative, and fact-driven copy highlighting engineering, compatibility, metrics, and build quality."
 msgstr ""
 
-#: includes/Config.php:279
+#: includes/Config.php:286
 msgid "SEO & Benefit-Driven"
 msgstr ""
 
-#: includes/Config.php:280
+#: includes/Config.php:287
 msgid "Search-optimized copywriting structured with semantic headings, natural keywords, and problem/solution benefits."
 msgstr ""
 
-#: includes/Config.php:299
+#: includes/Config.php:306
 msgid "Storyteller & Artisan (Boutique)"
 msgstr ""
 
-#: includes/Config.php:300
+#: includes/Config.php:307
 msgid "Warm, narrative-led copywriting connecting customers to the inspiration, craft, and heartfelt story behind the piece."
 msgstr ""
 
-#: includes/Config.php:366
-msgid "Google's highly stable, versatile Flash model — multimodal vision, fast throughput, and reliable catalog copy (Recommended default)."
-msgstr ""
-
-#: includes/Config.php:370
-#: includes/Config.php:462
-msgid "Recommended"
-msgstr ""
-
-#: includes/Config.php:371
-#: includes/Config.php:392
-msgid "Stable"
-msgstr ""
-
-#: includes/Config.php:378
-msgid "Google's latest Flash model with deep reasoning. Note: Currently experiencing temporary free-tier throttling / high demand."
+#: includes/Config.php:377
+msgid "Google's fastest and most reliable Flash model (~3s) — multimodal vision, balanced quality, and resilient catalog copy (Recommended default)."
 msgstr ""
 
 #: includes/Config.php:381
-msgid "New"
+#: includes/Config.php:498
+msgid "Recommended"
 msgstr ""
 
 #: includes/Config.php:382
-msgid "High Demand"
+msgid "Fast & Stable"
 msgstr ""
 
 #: includes/Config.php:389
-msgid "Stable Flash model for complex coding, agentic workflows, and reliable multi-step execution."
+msgid "Ultra-fast, cost-effective Flash-Lite model built for rapid bulk catalog runs and ~2s generation times."
 msgstr ""
 
-#: includes/Config.php:399
-msgid "Fastest, most cost-effective model built for high-throughput product catalogs and bulk runs."
+#: includes/Config.php:392
+msgid "Fastest"
 msgstr ""
 
-#: includes/Config.php:402
+#: includes/Config.php:393
 msgid "High Volume"
 msgstr ""
 
-#: includes/Config.php:409
-msgid "Legacy stable Flash model providing baseline speed and foundational description performance."
+#: includes/Config.php:400
+msgid "Low-latency, consistently available Flash model ideal when predictable ~2.5s speed matters."
 msgstr ""
 
-#: includes/Config.php:412
-#: includes/Config.php:422
-#: includes/Config.php:493
-msgid "Legacy"
+#: includes/Config.php:403
+#: includes/Config.php:478
+msgid "Fast"
 msgstr ""
 
-#: includes/Config.php:419
-msgid "Frontier-class performance rivaling larger models at minimal cost overhead."
+#: includes/Config.php:410
+msgid "Google's next-generation Gemini 4 flagship model for nuanced product copywriting. Requires a billed Google AI API plan."
 msgstr ""
 
-#: includes/Config.php:429
-msgid "Deep reasoning model recommended when nuanced copy, creative storytelling, or complex specs are required."
+#: includes/Config.php:413
+#: includes/Config.php:509
+#: includes/Config.php:520
+msgid "New"
+msgstr ""
+
+#: includes/Config.php:421
+msgid "Mandatory-reasoning Flash release (15–30s+). Currently heavily congested (timeouts / HTTP 503), automatically falling back to Gemini 3.6 Flash."
+msgstr ""
+
+#: includes/Config.php:424
+#: includes/Config.php:435
+msgid "Slow / Reasoning"
+msgstr ""
+
+#: includes/Config.php:425
+#: includes/Config.php:436
+msgid "High Demand"
 msgstr ""
 
 #: includes/Config.php:432
+msgid "Mandatory-reasoning Flash model (15–30s+). Frequently congested under high demand, automatically falling back to Gemini 3.6 Flash."
+msgstr ""
+
+#: includes/Config.php:443
+msgid "Lightweight Flash-Lite model with low latency overhead for concise descriptions."
+msgstr ""
+
+#: includes/Config.php:446
+#: includes/Config.php:561
+msgid "Legacy"
+msgstr ""
+
+#: includes/Config.php:453
+msgid "Deep reasoning Pro model for luxury storytelling and technical specs. Requires a paid Google AI billing tier."
+msgstr ""
+
+#: includes/Config.php:456
 msgid "Pro Reasoning"
 msgstr ""
 
-#: includes/Config.php:439
-msgid "Auto-routing alias — dynamically selects the newest Flash model supported by your API key."
+#: includes/Config.php:464
+msgid "Auto-routing alias that tracks Google's current production Flash release supported by your API key."
 msgstr ""
 
-#: includes/Config.php:442
+#: includes/Config.php:467
+#: includes/Config.php:477
 msgid "Auto-Routing"
 msgstr ""
 
-#: includes/Config.php:458
-msgid "Flagship multimodal model with vision capabilities, nuance, and high reasoning."
+#: includes/Config.php:474
+msgid "Auto-routing alias pointing to the newest high-throughput Flash-Lite model for fast bulk generation."
 msgstr ""
 
-#: includes/Config.php:463
+#: includes/Config.php:494
+msgid "Flagship multimodal model with vision capabilities, nuance, and high consistency."
+msgstr ""
+
+#: includes/Config.php:499
+#: includes/Config.php:521
 msgid "Multimodal"
 msgstr ""
 
-#: includes/Config.php:470
-msgid "Fast, cost-effective multimodal model for high-volume catalogs and bulk generation."
+#: includes/Config.php:506
+msgid "Fast, cost-efficient next-gen multimodal GPT-5 model for high-quality catalog descriptions."
 msgstr ""
 
-#: includes/Config.php:473
+#: includes/Config.php:510
+#: includes/Config.php:531
 msgid "Fast & Efficient"
 msgstr ""
 
-#: includes/Config.php:480
-msgid "Specialized reasoning model for complex attributes and highly technical product data."
+#: includes/Config.php:517
+msgid "OpenAI's flagship reasoning & multimodal model for nuanced brand voice and complex specifications."
 msgstr ""
 
-#: includes/Config.php:483
+#: includes/Config.php:528
+msgid "Fast, affordable multimodal model for high-volume catalogs and bulk generation."
+msgstr ""
+
+#: includes/Config.php:538
+msgid "Fast reasoning model with visual analysis for technical catalogs and structured product attributes."
+msgstr ""
+
+#: includes/Config.php:541
 msgid "Reasoning"
 msgstr ""
 
-#: includes/Config.php:490
+#: includes/Config.php:548
+msgid "Legacy specialized reasoning model for technical specifications (text only)."
+msgstr ""
+
+#: includes/Config.php:551
+#: includes/Config.php:571
+msgid "Text Only"
+msgstr ""
+
+#: includes/Config.php:558
 msgid "Previous flagship GPT-4 model with wide context window."
 msgstr ""
 
-#: includes/Config.php:500
+#: includes/Config.php:568
 msgid "Fast and economical text-only model (no vision support)."
-msgstr ""
-
-#: includes/Config.php:503
-msgid "Text Only"
 msgstr ""
 
 #: includes/FrontendDisplay.php:64
@@ -1356,7 +1520,7 @@ msgid "This is what ✨ AI says about this product"
 msgstr ""
 
 #: includes/LiveTests/TestRunner.php:36
-#: includes/LiveTests/test_api_connection.php:9
+#: includes/LiveTests/test_api_connection.php:10
 msgid "AI Provider Handshake & Latency"
 msgstr ""
 
@@ -1365,12 +1529,12 @@ msgid "Tests live connectivity, authentication key, and round-trip response time
 msgstr ""
 
 #: includes/LiveTests/TestRunner.php:42
-#: includes/LiveTests/test_quota_and_fallbacks.php:9
+#: includes/LiveTests/test_quota_and_fallbacks.php:10
 msgid "Rate Limits & Fallback Cascade Readiness"
 msgstr ""
 
 #: includes/LiveTests/TestRunner.php:43
-msgid "Verifies current model quota and tests whether backup models (Gemini 3.6, 3.5, 2.5) are available."
+msgid "Verifies current model quota and tests whether backup models (Gemini 3.6, 3.5, 3.5 Lite, 2.5) are available."
 msgstr ""
 
 #: includes/LiveTests/TestRunner.php:48
@@ -1465,72 +1629,73 @@ msgid "All 5 AJAX endpoints registered with proper nonce verification and capabi
 msgstr ""
 
 #. translators: %s: AI provider name (e.g. GEMINI or OPENAI).
-#: includes/LiveTests/test_api_connection.php:13
+#: includes/LiveTests/test_api_connection.php:14
 msgid "Checking configured provider: %s"
 msgstr ""
 
-#: includes/LiveTests/test_api_connection.php:25
+#: includes/LiveTests/test_api_connection.php:26
 msgid "Gemini API key is not configured. Go to Settings to enter your key."
 msgstr ""
 
 #. translators: %s: Model identifier.
-#: includes/LiveTests/test_api_connection.php:30
+#: includes/LiveTests/test_api_connection.php:31
 msgid "Connecting to Google Gemini API (model: %s)..."
 msgstr ""
 
 #. translators: %s: Error message details.
-#: includes/LiveTests/test_api_connection.php:52
-#: includes/LiveTests/test_api_connection.php:146
+#: includes/LiveTests/test_api_connection.php:63
+#: includes/LiveTests/test_api_connection.php:123
+#: includes/LiveTests/test_api_connection.php:178
 msgid "Connection failed: %s"
 msgstr ""
 
 #. translators: 1: Response latency in milliseconds, 2: Response text received.
-#: includes/LiveTests/test_api_connection.php:62
-#: includes/LiveTests/test_api_connection.php:156
+#: includes/LiveTests/test_api_connection.php:73
+#: includes/LiveTests/test_api_connection.php:188
 msgid "Handshake succeeded in %1$sms. Received: \"%2$s\""
 msgstr ""
 
 #. translators: 1: Model name, 2: Latency in milliseconds.
-#: includes/LiveTests/test_api_connection.php:68
+#: includes/LiveTests/test_api_connection.php:79
 msgid "Connected successfully to Gemini %1$s (HTTP 200, %2$sms latency)."
 msgstr ""
 
-#. translators: %s: Model name.
-#: includes/LiveTests/test_api_connection.php:74
-msgid "Primary model %s hit 429 rate limit. Checking fallback cascade..."
+#. translators: 1: Model name, 2: Failure reason or HTTP status.
+#: includes/LiveTests/test_api_connection.php:86
+msgid "Primary model %1$s did not complete (%2$s). Checking fallback cascade..."
 msgstr ""
 
 #. translators: %s: Fallback model name.
-#: includes/LiveTests/test_api_connection.php:85
+#: includes/LiveTests/test_api_connection.php:105
 msgid "Fallback model %s responded with HTTP 200."
 msgstr ""
 
-#. translators: 1: Fallback model name, 2: Primary model name.
-#: includes/LiveTests/test_api_connection.php:91
-msgid "Handshake succeeded via fallback %1$s. Primary %2$s has reached temporary 20 RPD free tier limits."
+#. translators: 1: Fallback model name, 2: Primary model name, 3: Failure reason.
+#: includes/LiveTests/test_api_connection.php:111
+msgid "Handshake succeeded via fallback %1$s. Primary %2$s failed (%3$s)."
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: Error message.
-#: includes/LiveTests/test_api_connection.php:103
+#: includes/LiveTests/test_api_connection.php:133
 msgid "Gemini returned HTTP %1$d: %2$s"
 msgstr ""
 
-#: includes/LiveTests/test_api_connection.php:115
+#: includes/LiveTests/test_api_connection.php:145
 msgid "OpenAI API key is not configured. Go to Settings to enter your key."
 msgstr ""
 
 #. translators: %s: Model identifier.
-#: includes/LiveTests/test_api_connection.php:120
+#: includes/LiveTests/test_api_connection.php:150
 msgid "Connecting to OpenAI API (model: %s)..."
 msgstr ""
 
 #. translators: 1: Model name, 2: Latency in milliseconds.
-#: includes/LiveTests/test_api_connection.php:162
+#: includes/LiveTests/test_api_connection.php:194
 msgid "Connected successfully to OpenAI %1$s (HTTP 200, %2$sms latency)."
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: Error message.
-#: includes/LiveTests/test_api_connection.php:172
+#: includes/LiveTests/test_api_connection.php:204
 msgid "OpenAI returned HTTP %1$d: %2$s"
 msgstr ""
 
@@ -1580,48 +1745,53 @@ msgstr ""
 msgid "Image pipeline operational using %1$s. Formats verified: %2$s. Downsampling and AVIF conversion working properly."
 msgstr ""
 
-#: includes/LiveTests/test_quota_and_fallbacks.php:14
+#: includes/LiveTests/test_quota_and_fallbacks.php:15
 msgid "OpenAI active: Quota and tier status are managed via prepaid account billing."
 msgstr ""
 
-#: includes/LiveTests/test_quota_and_fallbacks.php:19
+#: includes/LiveTests/test_quota_and_fallbacks.php:20
 msgid "OpenAI provider is active. Account balance and token tier are managed on platform.openai.com."
 msgstr ""
 
-#: includes/LiveTests/test_quota_and_fallbacks.php:28
+#: includes/LiveTests/test_quota_and_fallbacks.php:29
 msgid "Gemini API key missing."
 msgstr ""
 
-#: includes/LiveTests/test_quota_and_fallbacks.php:29
+#: includes/LiveTests/test_quota_and_fallbacks.php:30
 msgid "Cannot verify rate limits or fallback cascades without an API key."
 msgstr ""
 
+#. translators: 1: Model name, 2: Network or timeout error message.
+#: includes/LiveTests/test_quota_and_fallbacks.php:63
+msgid "Model %1$s: Network/Timeout (%2$s)."
+msgstr ""
+
 #. translators: %s: Model name.
-#: includes/LiveTests/test_quota_and_fallbacks.php:60
+#: includes/LiveTests/test_quota_and_fallbacks.php:73
 msgid "Model %s: Operational (HTTP 200)."
 msgstr ""
 
 #. translators: %s: Model name.
-#: includes/LiveTests/test_quota_and_fallbacks.php:64
-msgid "Model %s: Free-tier limit reached (HTTP 429 RESOURCE_EXHAUSTED)."
+#: includes/LiveTests/test_quota_and_fallbacks.php:77
+msgid "Model %s: Quota / Rate limit reached (HTTP 429 RESOURCE_EXHAUSTED)."
 msgstr ""
 
 #. translators: 1: Model name, 2: HTTP status code, 3: Error message snippet.
-#: includes/LiveTests/test_quota_and_fallbacks.php:68
+#: includes/LiveTests/test_quota_and_fallbacks.php:81
 msgid "Model %1$s: HTTP %2$d (%3$s)."
 msgstr ""
 
 #. translators: 1: Primary model name, 2: Number of backup models available.
-#: includes/LiveTests/test_quota_and_fallbacks.php:82
+#: includes/LiveTests/test_quota_and_fallbacks.php:96
 msgid "Primary model %1$s is healthy. %2$d resilient fallback model(s) operational as automatic safety net."
 msgstr ""
 
 #. translators: 1: Primary model name, 2: Number of backup models available, 3: Comma-separated list of backup model names.
-#: includes/LiveTests/test_quota_and_fallbacks.php:96
-msgid "Primary model %1$s has reached temporary quota limits. Automatic fallback cascade is ready with %2$d active backup models (%3$s)."
+#: includes/LiveTests/test_quota_and_fallbacks.php:110
+msgid "Primary model %1$s is currently unavailable or rate-limited. Automatic fallback cascade is ready with %2$d active backup models (%3$s)."
 msgstr ""
 
-#: includes/LiveTests/test_quota_and_fallbacks.php:108
+#: includes/LiveTests/test_quota_and_fallbacks.php:122
 msgid "All tested Gemini models have reached their rate limits or are unreachable."
 msgstr ""
 
@@ -1660,126 +1830,126 @@ msgstr ""
 msgid "WooCommerce integration operational. %d published products in store catalog. Custom field storage verified."
 msgstr ""
 
-#: includes/ProductsTable.php:72
+#: includes/ProductsTable.php:88
 msgid "Edit product"
 msgstr ""
 
-#: includes/ProductsTable.php:75
+#: includes/ProductsTable.php:91
 msgid "View product page"
 msgstr ""
 
-#: includes/ProductsTable.php:78
+#: includes/ProductsTable.php:94
 msgid "SKU:"
 msgstr ""
 
-#: includes/ProductsTable.php:90
+#: includes/ProductsTable.php:106
 msgid "No short description"
 msgstr ""
 
-#: includes/ProductsTable.php:100
+#: includes/ProductsTable.php:116
 msgid "No description"
 msgstr ""
 
-#: includes/ProductsTable.php:113
+#: includes/ProductsTable.php:129
 msgid "Generate AI Descriptions for Selected"
 msgstr ""
 
-#: includes/ProductsTable.php:114
+#: includes/ProductsTable.php:130
 msgid "Delete AI Descriptions for Selected"
 msgstr ""
 
-#: includes/ProductsTable.php:122
+#: includes/ProductsTable.php:138
 msgid "Product"
 msgstr ""
 
-#: includes/ProductsTable.php:123
+#: includes/ProductsTable.php:139
 msgid "Short Description"
 msgstr ""
 
-#: includes/ProductsTable.php:124
+#: includes/ProductsTable.php:140
 msgid "Full Description"
 msgstr ""
 
-#: includes/ProductsTable.php:125
+#: includes/ProductsTable.php:141
 msgid "Actions"
 msgstr ""
 
-#: includes/ProductsTable.php:126
+#: includes/ProductsTable.php:142
 msgid "Status"
 msgstr ""
 
-#: includes/ProductsTable.php:135
-#: includes/ProductsTable.php:147
-#: includes/ProductsTable.php:364
+#: includes/ProductsTable.php:151
+#: includes/ProductsTable.php:163
+#: includes/ProductsTable.php:380
 msgid "No AI Description"
 msgstr ""
 
-#: includes/ProductsTable.php:147
-#: includes/ProductsTable.php:367
+#: includes/ProductsTable.php:163
+#: includes/ProductsTable.php:383
 msgid "Has AI Description"
 msgstr ""
 
-#: includes/ProductsTable.php:162
+#: includes/ProductsTable.php:178
 msgid "Generate AI desc."
 msgstr ""
 
-#: includes/ProductsTable.php:339
+#: includes/ProductsTable.php:355
 msgid "Search name or SKU"
 msgstr ""
 
-#: includes/ProductsTable.php:343
+#: includes/ProductsTable.php:359
 msgid "All Statuses"
 msgstr ""
 
-#: includes/ProductsTable.php:344
+#: includes/ProductsTable.php:360
 msgid "Published"
 msgstr ""
 
-#: includes/ProductsTable.php:345
+#: includes/ProductsTable.php:361
 msgid "Draft"
 msgstr ""
 
-#: includes/ProductsTable.php:346
+#: includes/ProductsTable.php:362
 msgid "Pending"
 msgstr ""
 
-#: includes/ProductsTable.php:347
+#: includes/ProductsTable.php:363
 msgid "Any Status"
 msgstr ""
 
-#: includes/ProductsTable.php:352
+#: includes/ProductsTable.php:368
 msgid "All Categories"
 msgstr ""
 
-#: includes/ProductsTable.php:362
+#: includes/ProductsTable.php:378
 msgid "All Products"
 msgstr ""
 
-#: includes/ProductsTable.php:370
+#: includes/ProductsTable.php:386
 msgid "No Short Description"
 msgstr ""
 
-#: includes/ProductsTable.php:373
+#: includes/ProductsTable.php:389
 msgid "No Full Description"
 msgstr ""
 
-#: includes/ProductsTable.php:376
+#: includes/ProductsTable.php:392
 msgid "Both Missing (Short & Full)"
 msgstr ""
 
-#: includes/ProductsTable.php:382
+#: includes/ProductsTable.php:398
 msgid "Sort by Name"
 msgstr ""
 
-#: includes/ProductsTable.php:383
+#: includes/ProductsTable.php:399
 msgid "Sort by Date"
 msgstr ""
 
-#: includes/ProductsTable.php:386
+#: includes/ProductsTable.php:402
 msgid "Filter"
 msgstr ""
 
-#: includes/ProductsTable.php:390
+#: includes/ProductsTable.php:406
 msgid "Reset"
 msgstr ""
 

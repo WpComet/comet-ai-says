@@ -8,6 +8,284 @@ jQuery(document).ready(function ($) {
     let bulkDeleter = null;
 
     // =============================================
+    // ERROR FORMATTING & REUSABLE HELPERS
+    // =============================================
+
+    const SINGLE_AJAX_TIMEOUT_MS = 110000;
+    const BULK_AJAX_TIMEOUT_MS = 120000;
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function decodeHtmlEntities(str) {
+        if (typeof str !== 'string' || str.indexOf('&') === -1) {
+            return str == null ? '' : String(str);
+        }
+        const entityMap = {
+            '&amp;': '&',
+            '&lt;': '<',
+            '&gt;': '>',
+            '&quot;': '"',
+            '&#039;': "'",
+            '&#39;': "'",
+            '&apos;': "'",
+            '&#x27;': "'",
+            '&ndash;': '-',
+            '&mdash;': '—',
+        };
+        return str
+            .replace(/&(amp|lt|gt|quot|#0?39|apos|#x27|ndash|mdash);/gi, (match) => entityMap[match.toLowerCase()] || match)
+            .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
+            .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    }
+
+    function extractErrorMessage(data) {
+        if (!data) {
+            return '';
+        }
+        if (typeof data === 'string') {
+            return decodeHtmlEntities(data).trim();
+        }
+        if (typeof data === 'object') {
+            if (typeof data.message === 'string' && data.message.trim()) {
+                return decodeHtmlEntities(data.message).trim();
+            }
+            if (typeof data.error === 'string' && data.error.trim()) {
+                return decodeHtmlEntities(data.error).trim();
+            }
+            if (typeof data.data === 'string' && data.data.trim()) {
+                return decodeHtmlEntities(data.data).trim();
+            }
+        }
+        return '';
+    }
+
+    function extractAjaxError(jqXHR, textStatus, errorThrown, timeoutSeconds) {
+        const seconds = timeoutSeconds || Math.round(SINGLE_AJAX_TIMEOUT_MS / 1000);
+        const status = jqXHR && typeof jqXHR.status === 'number' ? jqXHR.status : null;
+        const resolvedStatus = textStatus || (jqXHR && jqXHR.statusText) || '';
+
+        if (resolvedStatus === 'timeout') {
+            return `Request timed out after ${seconds} seconds waiting for the server response.`;
+        }
+        if (resolvedStatus === 'abort') {
+            return 'Request was cancelled before completion.';
+        }
+
+        if (jqXHR && jqXHR.responseJSON) {
+            const jsonMsg = extractErrorMessage(jqXHR.responseJSON.data || jqXHR.responseJSON);
+            if (jsonMsg) {
+                return jsonMsg;
+            }
+        }
+
+        if (jqXHR && typeof jqXHR.responseText === 'string' && jqXHR.responseText.trim()) {
+            const rawText = jqXHR.responseText.trim();
+            try {
+                const parsed = JSON.parse(rawText);
+                const parsedMsg = extractErrorMessage((parsed && parsed.data) || parsed);
+                if (parsedMsg) {
+                    return parsedMsg;
+                }
+            } catch (e) {
+                // Non-JSON response (e.g. WordPress critical error or server gateway HTML page)
+            }
+
+            const stripped = decodeHtmlEntities(
+                rawText
+                    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+                    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+                    .replace(/<[^>]+>/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+            );
+
+            if (stripped) {
+                const snippet = stripped.length > 240 ? stripped.slice(0, 240) + '...' : stripped;
+                return status && status >= 400 ? `HTTP ${status}: ${snippet}` : snippet;
+            }
+        }
+
+        if (status === 0) {
+            return 'Network connection interrupted or blocked before reaching WordPress (HTTP 0).';
+        }
+        if (status && status >= 400) {
+            const reason = errorThrown || resolvedStatus || 'Server Error';
+            return `Server returned HTTP ${status} (${reason}).`;
+        }
+        if (errorThrown) {
+            return String(errorThrown);
+        }
+        if (resolvedStatus && resolvedStatus !== 'error') {
+            return String(resolvedStatus);
+        }
+        return 'Unknown network or server error.';
+    }
+
+    /**
+     * Switch Gemini model via AJAX with UI notifications and stats refresh.
+     */
+    function switchModelAjax(targetModel) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Switching Model...',
+                text: `Configuring ${targetModel}...`,
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+
+        $.ajax({
+            url: wpcmt_aisays.ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'wpcmt_aisays_switch_model',
+                model: targetModel,
+                nonce: wpcmt_aisays.nonce
+            },
+            success: (res) => {
+                if (res && res.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Model Switched!',
+                            text: `Switched to ${targetModel} (500 RPD). Ready to generate.`,
+                            timer: 2500,
+                            showConfirmButton: false
+                        });
+                    }
+                    if (typeof window.wpcmtFetchUsageStats === 'function') {
+                        window.wpcmtFetchUsageStats(true);
+                    }
+                } else {
+                    const err = (res && res.data) ? res.data : 'Could not switch model.';
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'error', title: 'Switch Failed', text: String(err) });
+                    }
+                }
+            },
+            error: () => {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ icon: 'error', title: 'Switch Failed', text: 'Network error while switching model.' });
+                }
+            }
+        });
+    }
+
+    /**
+     * Yield one paint frame before showing SweetAlert2 modal so button DOM resets
+     * ("Generating..." -> "Regenerate" / "Generate AI desc.") render immediately.
+     */
+    function showDeferredAlert(message) {
+        const text = decodeHtmlEntities(String(message || ''));
+        const invoke = () => {
+            if (typeof Swal === 'undefined') {
+                window.alert(text);
+                return;
+            }
+
+            const isDark = document.querySelector('#comet-aisays-root[data-theme="dark"]') !== null;
+            const popupClass = 'comet-swal-popup' + (isDark ? ' comet-swal-dark' : '');
+            const isRateLimit = /429|quota|ResourceExhausted|rate limit/i.test(text);
+            const isFallback = /fallback/i.test(text);
+            const isError = /error|failed/i.test(text) && !isFallback;
+
+            if (isRateLimit) {
+                Swal.fire({
+                    title: 'API Rate Limit Reached',
+                    html: `<div style="text-align: left; font-size: 0.925rem; line-height: 1.55;">
+                        <p style="margin-bottom: 12px;">${escapeHtml(text).replace(/\n/g, '<br>')}</p>
+                        <p style="margin-bottom: 0; font-size: 0.85rem; color: var(--comet-text-muted, #718096);">
+                            On Google's free tier, Gemini 3.8 & 3.7 Flash are capped at <strong>20 requests/day</strong>. 
+                            <strong>Gemini 3.5 Flash-Lite</strong> offers <strong>500 requests/day</strong> with ~2s generation times.
+                        </p>
+                    </div>`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    showDenyButton: true,
+                    confirmButtonText: '⚡ Switch to Flash-Lite (500 RPD)',
+                    confirmButtonColor: '#8a4dff',
+                    denyButtonText: '⚙ Choose Another Model',
+                    denyButtonColor: '#4a5568',
+                    cancelButtonText: 'Dismiss',
+                    footer: '<a href="https://aistudio.google.com/rate-limit?timeRange=last-hour" target="_blank" rel="noopener" style="color: var(--comet-primary, #8a4dff); text-decoration: underline; font-weight: 500;">' +
+                        '<span class="dashicons dashicons-external" style="font-size:14px; width:14px; height:14px; vertical-align:text-bottom;"></span> View Live Quota on Google AI Studio</a>',
+                    customClass: {
+                        popup: popupClass
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        switchModelAjax('gemini-3.5-flash-lite');
+                    } else if (result.isDenied) {
+                        window.location.href = wpcmt_aisays.settings_url || 'admin.php?page=wpcmt-aisays-settings';
+                    }
+                });
+            } else if (isFallback) {
+                Swal.fire({
+                    title: 'Generated via Fallback Model',
+                    html: `<div style="text-align: left; font-size: 0.925rem; line-height: 1.55;">
+                        <p style="margin-bottom: 12px;">${escapeHtml(text).replace(/\n/g, '<br>')}</p>
+                        <p style="margin-bottom: 0; font-size: 0.85rem; color: var(--comet-text-muted, #718096);">
+                            Your primary model was congested or throttled. The plugin automatically saved the product description via fallback.
+                        </p>
+                    </div>`,
+                    icon: 'info',
+                    showCancelButton: true,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#00d1b2',
+                    cancelButtonText: '⚡ Switch to Flash-Lite (500 RPD)',
+                    footer: '<a href="https://aistudio.google.com/rate-limit?timeRange=last-hour" target="_blank" rel="noopener" style="color: var(--comet-primary, #8a4dff); text-decoration: underline; font-weight: 500;">' +
+                        '<span class="dashicons dashicons-external" style="font-size:14px; width:14px; height:14px; vertical-align:text-bottom;"></span> View Live Quota on Google AI Studio</a>',
+                    customClass: {
+                        popup: popupClass
+                    }
+                }).then((result) => {
+                    if (result.dismiss === Swal.DismissReason.cancel) {
+                        switchModelAjax('gemini-3.5-flash-lite');
+                    }
+                });
+            } else if (isError) {
+                Swal.fire({
+                    title: 'Generation Failed',
+                    html: `<div style="text-align: left; font-size: 0.925rem; line-height: 1.55;">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`,
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#f14668',
+                    customClass: {
+                        popup: popupClass
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: 'Success!',
+                    text: text,
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#48c78e',
+                    timer: 3500,
+                    timerProgressBar: true,
+                    customClass: {
+                        popup: popupClass
+                    }
+                });
+            }
+        };
+        if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(() => window.setTimeout(invoke, 25));
+        } else {
+            window.setTimeout(invoke, 25);
+        }
+    }
+
+    // =============================================
     // REUSABLE AJAX HANDLERS
     // =============================================
 
@@ -33,6 +311,7 @@ jQuery(document).ready(function ($) {
         $.ajax({
             url: wpcmt_aisays.ajaxurl,
             type: "POST",
+            timeout: SINGLE_AJAX_TIMEOUT_MS,
             data: {
                 action: action,
                 product_id: productId,
@@ -41,16 +320,18 @@ jQuery(document).ready(function ($) {
                 language: selectedLanguage
             },
             success: (response) => {
-                if (response.success) {
+                if (response && response.success) {
                     successCallback(response, $button, productId, productName);
                 } else {
                     $button.prop("disabled", false).html(originalHtml);
-                    errorCallback(response.data, productName);
+                    const errMsg = extractErrorMessage(response && response.data) || 'Server returned an unsuccessful response.';
+                    errorCallback(errMsg, productName);
                 }
             },
-            error: () => {
+            error: (jqXHR, textStatus, errorThrown) => {
                 $button.prop("disabled", false).html(originalHtml);
-                errorCallback(null, productName);
+                const errMsg = extractAjaxError(jqXHR, textStatus, errorThrown, Math.round(SINGLE_AJAX_TIMEOUT_MS / 1000));
+                errorCallback(errMsg, productName);
             }
         });
     }
@@ -58,43 +339,48 @@ jQuery(document).ready(function ($) {
      * Success callback for generation operations
      */
     const handleGenerationSuccess = (response, $button, productId, productName) => {
-        //  console.log( wpcmt_aisays);
+        const safeProductName = escapeHtml(productName);
+        const safeProductId = escapeHtml(productId);
         // For products table
         if ($button.closest("tr").length) {
             const $row = $button.closest("tr");
             $row.find(".status-indicator").removeClass("dashicons-no text-warning").addClass("dashicons-yes text-success");
             $row.find(".action-buttons").html(`
-                <a href="javascript:void(0);" class="view-ai-desc button" data-product-id="${productId}" data-product-name="${productName}">
+                <a href="javascript:void(0);" class="view-ai-desc button" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                     <span class="dashicons dashicons-visibility"></span> ${wpcmt_aisays.i18n.view_existing}
                 </a>
-                <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${productId}" data-product-name="${productName}">
+                <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                     <span class="dashicons dashicons-update"></span> ${wpcmt_aisays.i18n.regenerate}
                 </a>
-                <a href="javascript:void(0);" class="delete-ai-desc button button-link-delete" data-product-id="${productId}" data-product-name="${productName}">
+                <a href="javascript:void(0);" class="delete-ai-desc button button-link-delete" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                     <span class="dashicons dashicons-trash"></span> ${wpcmt_aisays.i18n.delete_ai_description}
                 </a>
             `);
         }
         // For product edit page
         else {
-            $("#wpcmt-aisays-text").val(response.data.description);
+            $("#wpcmt-aisays-text").val((response.data && response.data.description) || "");
             $("#wpcmt-aisays-result").show();
             $button.prop("disabled", false).html('<span class="dashicons dashicons-media-text"></span> ' + wpcmt_aisays.i18n.generate_ai_description);
         }
 
-        alert(response.data.message);
+        const successMessage = extractErrorMessage(response.data && response.data.message)
+            || `AI description generated for: ${productName}`;
+        showDeferredAlert(successMessage);
     };
 
     /**
      * Success callback for deletion operations
      */
     const handleDeletionSuccess = (response, $button, productId, productName) => {
+        const safeProductName = escapeHtml(productName);
+        const safeProductId = escapeHtml(productId);
         // For products table
         if ($button.closest("tr").length) {
             const $row = $button.closest("tr");
             $row.find(".status-indicator").removeClass("dashicons-yes text-success").addClass("dashicons-no text-warning");
             $row.find(".action-buttons").html(`
-                <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${productId}" data-product-name="${productName}">
+                <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                     <span class="dashicons dashicons-media-text"></span> ${wpcmt_aisays.i18n.generate_ai_description}
                 </a>
             `);
@@ -106,19 +392,34 @@ jQuery(document).ready(function ($) {
         }
 
         $button.prop("disabled", false).html('<span class="dashicons dashicons-trash"></span> ' + wpcmt_aisays.i18n.delete_ai_description);
-        alert(wpcmt_aisays.i18n.deleted_success.replace("%s", productName));
+        showDeferredAlert(wpcmt_aisays.i18n.deleted_success.replace("%s", productName));
     };
 
     /**
      * Error callback for operations
      */
     const handleOperationError = (errorMessage, productName, operationType = 'generate') => {
-        const errorMessages = {
+        const fallbackTemplates = {
             'generate': wpcmt_aisays.i18n.generate_error_generic_specific.replace("%s", productName),
             'delete': wpcmt_aisays.i18n.delete_error_generic.replace("%s", productName)
         };
+        const specificPrefixes = {
+            'generate': wpcmt_aisays.i18n.generate_error_specific
+                ? wpcmt_aisays.i18n.generate_error_specific.replace("%s", productName)
+                : `Error generating description for: ${productName}`,
+            'delete': wpcmt_aisays.i18n.delete_error_generic.replace("%s", productName)
+        };
 
-        alert(errorMessage || errorMessages[operationType]);
+        const cleaned = extractErrorMessage(errorMessage);
+        if (!cleaned) {
+            showDeferredAlert(fallbackTemplates[operationType]);
+            return;
+        }
+
+        const finalMessage = cleaned.toLowerCase().includes(String(productName).toLowerCase()) || cleaned.startsWith('Failed to')
+            ? cleaned
+            : `${specificPrefixes[operationType]}\n\n${cleaned}`;
+        showDeferredAlert(finalMessage);
     };
 
     // =============================================
@@ -193,17 +494,19 @@ jQuery(document).ready(function ($) {
                 nonce: wpcmt_aisays.nonce,
             },
             success: (response) => {
-                if (response.success) {
+                if (response && response.success) {
                     $status.text(wpcmt_aisays.i18n.saved).css("color", "green");
                     setTimeout(() => {
                         $status.text("");
                     }, 2000);
                 } else {
-                    $status.text(wpcmt_aisays.i18n.save_error).css("color", "red");
+                    const errMsg = extractErrorMessage(response && response.data) || wpcmt_aisays.i18n.save_error;
+                    $status.text(errMsg).css("color", "red");
                 }
             },
-            error: () => {
-                $status.text(wpcmt_aisays.i18n.save_error).css("color", "red");
+            error: (jqXHR, textStatus, errorThrown) => {
+                const errMsg = extractAjaxError(jqXHR, textStatus, errorThrown, 30) || wpcmt_aisays.i18n.save_error;
+                $status.text(errMsg).css("color", "red");
             },
         });
     });
@@ -288,7 +591,7 @@ jQuery(document).ready(function ($) {
             },
             success: (response) => {
                 $btn.removeClass("is-loading").prop("disabled", false);
-                if (response.success) {
+                if (response && response.success && response.data) {
                     if (productName) {
                         $("#wpcmt-aisays-modal-title").text(productName).show();
                     } else {
@@ -297,12 +600,12 @@ jQuery(document).ready(function ($) {
                     $("#wpcmt-aisays-content").html(response.data.description);
                     $("#wpcmt-aisays-modal").addClass("is-active").show();
                 } else {
-                    alert(response.data || wpcmt_aisays.i18n.view_error);
+                    showDeferredAlert(extractErrorMessage(response && response.data) || wpcmt_aisays.i18n.view_error);
                 }
             },
-            error: () => {
+            error: (jqXHR, textStatus, errorThrown) => {
                 $btn.removeClass("is-loading").prop("disabled", false);
-                alert(wpcmt_aisays.i18n.view_error);
+                showDeferredAlert(extractAjaxError(jqXHR, textStatus, errorThrown, 30) || wpcmt_aisays.i18n.view_error);
             },
         });
     });
@@ -387,35 +690,40 @@ jQuery(document).ready(function ($) {
                         nonce: wpcmt_aisays.nonce,
                         from: "bulk-" + this.actionType,
                     },
-                    timeout: 120000, // 2-minute safety timeout for vision/reasoning models
+                    timeout: BULK_AJAX_TIMEOUT_MS, // 2-minute safety timeout for vision/reasoning models
                 });
 
-                if (response.success) {
+                if (response && response.success) {
                     this.results.success++;
                     this.results.details.push({
                         product_id: productId,
                         product_name: productName,
                         status: "success",
-                        message: response.data.message || `${this.actionType === "delete" ? "Deleted" : "Generated"} for: ${productName}`,
+                        message: (response.data && response.data.message) || `${this.actionType === "delete" ? "Deleted" : "Generated"} for: ${productName}`,
                     });
 
                     this.updateProductRow(productId, "success");
                 } else {
                     this.results.errors++;
+                    const errMsg = extractErrorMessage(response && response.data)
+                        || `${this.actionType === "delete" ? "Deletion" : "Generation"} failed`;
                     this.results.details.push({
                         product_id: productId,
                         product_name: productName,
                         status: "error",
-                        message: response.data || `${this.actionType === "delete" ? "Deletion" : "Generation"} failed`,
+                        message: errMsg,
                     });
 
                     this.updateProductRow(productId, "error");
                 }
-            } catch (error) {
+            } catch (jqXHR) {
                 this.results.errors++;
-                const errorMessage = error.statusText === "timeout"
-                    ? "Operation timed out after 120 seconds."
-                    : (error.statusText || "Network connection error");
+                const errorMessage = extractAjaxError(
+                    jqXHR,
+                    jqXHR && jqXHR.statusText,
+                    jqXHR && jqXHR.statusText,
+                    Math.round(BULK_AJAX_TIMEOUT_MS / 1000)
+                );
                 this.results.details.push({
                     product_id: productId,
                     product_name: productName,
@@ -436,18 +744,20 @@ jQuery(document).ready(function ($) {
             const $row = $(`input[value="${productId}"]`).closest("tr");
 
             if (status === "success") {
+                const safeProductId = escapeHtml(productId);
+                const safeProductName = escapeHtml($row.find("strong").first().text().trim() || "Product");
+
                 if (this.actionType === "generate") {
                     $row.find(".status-indicator").removeClass("dashicons-no text-warning").addClass("dashicons-yes text-success");
 
-                    const productName = $row.find("strong").first().text() || "Product";
                     $row.find(".action-buttons").html(`
-                        <a href="javascript:void(0);" class="view-ai-desc button" data-product-id="${productId}" data-product-name="${productName}">
+                        <a href="javascript:void(0);" class="view-ai-desc button" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                             <span class="dashicons dashicons-visibility"></span> ${wpcmt_aisays.i18n.view_existing}
                         </a>
-                        <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${productId}" data-product-name="${productName}">
+                        <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                             <span class="dashicons dashicons-update"></span> ${wpcmt_aisays.i18n.regenerate}
                         </a>
-                        <a href="javascript:void(0);" class="delete-ai-desc button button-link-delete" data-product-id="${productId}" data-product-name="${productName}">
+                        <a href="javascript:void(0);" class="delete-ai-desc button button-link-delete" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                             <span class="dashicons dashicons-trash"></span> ${wpcmt_aisays.i18n.delete_ai_description}
                         </a>
                     `);
@@ -455,9 +765,8 @@ jQuery(document).ready(function ($) {
                     // For delete operations
                     $row.find(".status-indicator").removeClass("dashicons-yes text-success").addClass("dashicons-no text-warning");
 
-                    const productName = $row.find("strong").first().text() || "Product";
                     $row.find(".action-buttons").html(`
-                        <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${productId}" data-product-name="${productName}">
+                        <a href="javascript:void(0);" class="generate-single-ai button button-primary" data-product-id="${safeProductId}" data-product-name="${safeProductName}">
                             <span class="dashicons dashicons-media-text"></span> ${wpcmt_aisays.i18n.generate_ai_description}
                         </a>
                     `);
@@ -539,7 +848,9 @@ jQuery(document).ready(function ($) {
                         <ul class="mt-2 ml-4" style="list-style-type: disc;">
                 `;
                 errorDetails.forEach((detail) => {
-                    resultsHtml += `<li class="mb-1"><strong>${detail.product_name || "Product #" + detail.product_id}:</strong> ${detail.message}</li>`;
+                    const safeName = escapeHtml(detail.product_name || ("Product #" + detail.product_id));
+                    const safeMsg = escapeHtml(extractErrorMessage(detail.message) || detail.message || "Unknown error");
+                    resultsHtml += `<li class="mb-1"><strong>${safeName}:</strong> ${safeMsg}</li>`;
                 });
                 resultsHtml += `
                         </ul>
@@ -574,7 +885,7 @@ jQuery(document).ready(function ($) {
             });
 
             if (productIds.length === 0) {
-                alert(wpcmt_aisays.i18n.no_products_selected);
+                showDeferredAlert(wpcmt_aisays.i18n.no_products_selected);
                 return;
             }
 

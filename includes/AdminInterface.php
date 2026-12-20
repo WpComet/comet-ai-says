@@ -25,8 +25,8 @@ class AdminInterface
         add_action('admin_init', [$this, 'maybe_restore_defaults']);
         add_action('admin_init', [$this, 'maybe_restart_onboarding']);
         add_action('wp_ajax_wpcmt_aisays_check_existing_description', [$this, 'check_existing_description_callback']);
-        add_action('wp_ajax_wpcmt_aisays_generate_single_ai_description', [$this, 'generate_single_ai_description_callback']);
         add_action('wp_ajax_wpcmt_aisays_skip_onboarding', [$this, 'skip_onboarding_callback']);
+        add_action('wp_ajax_wpcmt_aisays_switch_model', [$this, 'switch_model_callback']);
         add_action('save_post_product', [$this, 'save_product_language']);
     }
 
@@ -42,7 +42,7 @@ class AdminInterface
 
     private function get_plugin_version(): string
     {
-        return Plugin::$plugin_version ?? '1.3.0';
+        return Plugin::$plugin_version ?? COMET_AI_SAYS_VERSION;
     }
 
     private function is_product_screen($hook): bool
@@ -55,12 +55,26 @@ class AdminInterface
         return current_user_can('edit_products') || current_user_can('manage_woocommerce');
     }
 
+    private function enqueue_sweetalert(): void
+    {
+        wp_register_script(
+            'wpcmt-aisays-sweetalert2',
+            $this->get_asset_url('vendor/sweetalert2/sweetalert2.all.min.js'),
+            [],
+            '11.26.25',
+            true
+        );
+        wp_enqueue_script('wpcmt-aisays-sweetalert2');
+    }
+
     private function enqueue_admin_settings_js(): void
     {
+        $this->enqueue_sweetalert();
+
         wp_register_script(
             'wpcmt-aisays-admin-settings',
             $this->get_asset_url('admin-plugin-settings.js'),
-            ['jquery'],
+            ['jquery', 'wpcmt-aisays-sweetalert2'],
             $this->get_plugin_version(),
             true
         );
@@ -71,10 +85,12 @@ class AdminInterface
 
     private function enqueue_plugin_admin_scripts(): void
     {
+        $this->enqueue_sweetalert();
+
         wp_register_script(
             'wpcmt-aisays-admin',
             $this->get_asset_url('admin-shared.js'),
-            ['jquery'],
+            ['jquery', 'wpcmt-aisays-sweetalert2'],
             $this->get_plugin_version(),
             true
         );
@@ -171,6 +187,7 @@ class AdminInterface
                 'tokens_2000_8000' => esc_html__('2000-8000 tokens for high-quality analysis', 'comet-ai-says'),
                 'cap_30k_2' => esc_html__('30K TPM, 2 RPM', 'comet-ai-says'),
                 'cap_32k_2' => esc_html__('32K TPM, 2 RPM', 'comet-ai-says'),
+                'cap_paid_tier' => esc_html__('Paid Billing Tier Required', 'comet-ai-says'),
             ];
 
             $language_data = [
@@ -213,11 +230,13 @@ class AdminInterface
 
         $return_data = [
             'ajaxurl' => admin_url('admin-ajax.php'),
+            'settings_url' => admin_url('admin.php?page=wpcmt-aisays-settings'),
             'rest_url' => esc_url_raw(rest_url('comet-ai-says/v1/usage')),
             'rest_nonce' => wp_create_nonce('wp_rest'),
             'nonce' => wp_create_nonce('wpcmt_aisays_nonce'),
             'bulk_nonce' => wp_create_nonce('wpcmt_aisays_bulk_nonce'),
             'skip_onboarding_nonce' => wp_create_nonce('wpcmt_aisays_skip_onboarding'),
+            'current_model' => Config::get_option('gemini_model', 'gemini-3.6-flash'),
             'i18n' => array_merge($common, $screen_strings),
         ];
 
@@ -352,6 +371,7 @@ class AdminInterface
         var isLoading = false;
 
         function fetchUsageStats(force) {
+            window.wpcmtFetchUsageStats = fetchUsageStats;
             if (isLoading) return;
             if (isLoaded && !force) return;
 
@@ -405,6 +425,12 @@ class AdminInterface
                 });
         }
 
+        function safeEscape(val) {
+            var div = document.createElement('div');
+            div.textContent = String(val == null ? '' : val);
+            return div.innerHTML;
+        }
+
         function renderUsage(data) {
             var metricsHtml = '';
             if (data.metrics && data.metrics.length) {
@@ -427,7 +453,17 @@ class AdminInterface
                 });
             }
 
-            var html = '<div class="level mb-4 is-mobile">' +
+            var alertBanner = '';
+            if (data.quota_alert) {
+                alertBanner = '<div class="notification is-danger is-light p-3 mb-4 is-size-7 is-flex is-align-items-start">' +
+                    '<span class="dashicons dashicons-warning mr-2" style="font-size: 16px; width: 16px; height: 16px; line-height: 16px; margin-top: 2px;"></span>' +
+                    '<div><strong><?php echo esc_js(__('Live API Quota Block Detected:', 'comet-ai-says')); ?></strong> ' +
+                    safeEscape(data.quota_alert) + ' ' +
+                    '<em><?php echo esc_js(__('Plugin is automatically routing requests to Gemini 3.6 Flash.', 'comet-ai-says')); ?></em></div>' +
+                    '</div>';
+            }
+
+            var html = alertBanner + '<div class="level mb-4 is-mobile">' +
                 '<div class="level-left">' +
                 '<div class="level-item">' +
                 '<span class="has-text-weight-bold is-size-5 is-flex is-align-items-center">' +
@@ -453,40 +489,68 @@ class AdminInterface
                 '</div>' +
                 '</div>' +
                 '</div>' +
-                '<div class="columns is-variable is-4">' +
+                '<div class="columns is-variable is-4 mb-2">' +
                 '<div class="column is-8">' +
                 '<table class="table is-fullwidth is-striped" style="background: transparent;">' +
                 '<thead>' +
                 '<tr>' +
                 '<th><?php echo esc_js(__('Limit Metric', 'comet-ai-says')); ?></th>' +
-                '<th><?php echo esc_js(__('Used', 'comet-ai-says')); ?></th>' +
-                '<th><?php echo esc_js(__('Limit', 'comet-ai-says')); ?></th>' +
+                '<th><?php echo esc_js(__('Used (Estimate)', 'comet-ai-says')); ?></th>' +
+                '<th><?php echo esc_js(__('Limit (Plan)', 'comet-ai-says')); ?></th>' +
                 '<th style="width: 220px;"><?php echo esc_js(__('Capacity', 'comet-ai-says')); ?></th>' +
                 '</tr>' +
                 '</thead>' +
                 '<tbody>' + metricsHtml + '</tbody>' +
                 '</table>' +
+                '<p class="is-size-7 has-text-grey mt-2 mb-0">' +
+                '<span class="dashicons dashicons-info" style="font-size: 13px; width: 13px; height: 13px; line-height: 13px;"></span> ' +
+                '<strong><?php echo esc_js(__('Estimate Notice:', 'comet-ai-says')); ?></strong> ' +
+                '<?php echo esc_js(__('Google\'s free Gemini API (generativelanguage.googleapis.com) does not provide a real-time quota inquiry endpoint for simple API keys, nor does it return standard X-RateLimit-Remaining headers on successful responses. Usage numbers shown above are tracked locally by WordPress as estimates. Live remaining tokens and official quotas are only viewable in the web dashboard at Google AI Studio.', 'comet-ai-says')); ?>' +
+                '</p>' +
                 '</div>' +
                 '<div class="column is-4">' +
                 '<div class="card" style="height: 100%; border: 1px solid var(--comet-border, #edf2f7);">' +
                 '<div class="card-content">' +
                 '<h3 class="title is-6 mb-2"><?php echo esc_js(__('API Quota Status', 'comet-ai-says')); ?></h3>' +
-                '<p class="is-size-7 has-text-grey mb-3"><?php echo esc_js(__('Minute limits reset every 60 seconds. Daily limits reset every 24 hours (UTC).', 'comet-ai-says')); ?></p>' +
+                '<p class="is-size-7 has-text-grey mb-3"><?php echo esc_js(__('Estimates are tracked locally in WordPress. Minute limits reset every 60s; daily limits reset at midnight UTC/Pacific.', 'comet-ai-says')); ?></p>' +
                 '<p class="is-size-7 mb-3"><strong><?php echo esc_js(__('Active Provider: ', 'comet-ai-says')); ?></strong>' +
                 (data.provider_label || '') + '</p>' +
-                '<div>' +
-                '<a href="' + (data.provider_url || '#') +
-                '" target="_blank" class="button is-small is-link is-light is-fullwidth">' +
+                '<div class="is-flex is-flex-direction-column" style="gap: 8px;">' +
+                '<a href="' + (data.provider_url || 'https://aistudio.google.com/rate-limit?timeRange=last-hour') +
+                '" target="_blank" class="button is-small is-info is-fullwidth has-text-weight-semibold">' +
                 '<span class="dashicons dashicons-external mr-1"></span>' +
                 (data.provider_btn_text ||
-                    '<?php echo esc_js(__('Open Dashboard', 'comet-ai-says')); ?>'
+                    '<?php echo esc_js(__('View Live Quota on Google AI Studio', 'comet-ai-says')); ?>'
                 ) +
+                '</a>' +
+                (data.provider === 'gemini' && data.model !== 'gemini-3.5-flash-lite' ?
+                    '<button type="button" class="button is-small is-warning is-light is-fullwidth comet-switch-flash-lite-btn">' +
+                    '<span class="dashicons dashicons-performance mr-1"></span>' +
+                    '<?php echo esc_js(__('Switch to Flash-Lite (500 RPD)', 'comet-ai-says')); ?>' +
+                    '</button>' : ''
+                ) +
+                '<a href="<?php echo esc_url(admin_url('admin.php?page=wpcmt-aisays-settings')); ?>" class="button is-small is-light is-fullwidth">' +
+                '<span class="dashicons dashicons-admin-generic mr-1"></span>' +
+                '<?php echo esc_js(__('Choose Another Model', 'comet-ai-says')); ?>' +
                 '</a>' +
                 '</div>' +
                 '</div>' +
                 '</div>' +
                 '</div>' +
-                '</div>';
+                '</div>' +
+                '<details class="comet-quota-footnotes is-size-7 has-text-grey mt-3" style="border-top: 1px dashed var(--comet-border, #e2e8f0); padding-top: 8px;">' +
+                '<summary style="cursor: pointer; font-weight: 600; color: var(--comet-text, #4a5568); user-select: none;">' +
+                '<span class="dashicons dashicons-arrow-right-alt2 mr-1" style="font-size: 13px; width: 13px; height: 13px; line-height: 13px;"></span>' +
+                '<?php echo esc_js(__('Important Model Quota & Billing Footnotes (Click to expand)', 'comet-ai-says')); ?>' +
+                '</summary>' +
+                '<div class="content pt-2 mb-0" style="padding-left: 1rem;">' +
+                '<ul class="mb-0">' +
+                '<li><strong><?php echo esc_js(__('Gemini 3.8 Flash & 3.7 Flash:', 'comet-ai-says')); ?></strong> <?php echo esc_js(__('On Google\'s free tier, Gemini 3.8 Flash and 3.7 Flash are severely capped at only 20 requests per day (limit: 20 RPD, 5 RPM) with mandatory reasoning. When exceeded, Google returns HTTP 429 and locks the model for up to 24 hours. The plugin automatically routes to Gemini 3.6 Flash.', 'comet-ai-says')); ?></li>' +
+                '<li><strong><?php echo esc_js(__('Gemini 4 Argon & Gemini 3.1 Pro:', 'comet-ai-says')); ?></strong> <?php echo esc_js(__('Gemini 4 Argon has NO free tier (0 free requests/day). It strictly requires a Paid Google AI billing account (pay-as-you-go). Calling Argon with a free-tier key returns billing errors.', 'comet-ai-says')); ?></li>' +
+                '<li><strong><?php echo esc_js(__('Gemini 3.6 Flash & 3.5 Flash-Lite (Recommended Default):', 'comet-ai-says')); ?></strong> <?php echo esc_js(__('Full production free tier supported by Google (up to 1,500 requests/day, 15-30 RPM) delivering fast ~2-3s generation without the severe 20-request daily cap.', 'comet-ai-says')); ?></li>' +
+                '</ul>' +
+                '</div>' +
+                '</details>';
 
             content.innerHTML = html;
 
@@ -496,6 +560,46 @@ class AdminInterface
                     e.preventDefault();
                     refreshBtn.classList.add('is-loading');
                     fetchUsageStats(true);
+                });
+            }
+
+            var switchBtn = content.querySelector('.comet-switch-flash-lite-btn');
+            if (switchBtn) {
+                switchBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchBtn.classList.add('is-loading');
+                    jQuery.ajax({
+                        url: (typeof wpcmt_aisays !== 'undefined' && wpcmt_aisays.ajaxurl) ? wpcmt_aisays.ajaxurl : ajaxurl,
+                        type: 'POST',
+                        data: {
+                            action: 'wpcmt_aisays_switch_model',
+                            model: 'gemini-3.5-flash-lite',
+                            nonce: (typeof wpcmt_aisays !== 'undefined' && wpcmt_aisays.nonce) ? wpcmt_aisays.nonce : '<?php echo esc_js(wp_create_nonce('wpcmt_aisays_nonce')); ?>'
+                        },
+                        success: function(res) {
+                            switchBtn.classList.remove('is-loading');
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '<?php echo esc_js(__('Switched to Gemini 3.5 Flash-Lite', 'comet-ai-says')); ?>',
+                                    text: '<?php echo esc_js(__('High-volume 500 requests/day quota is now active.', 'comet-ai-says')); ?>',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                            }
+                            fetchUsageStats(true);
+                        },
+                        error: function() {
+                            switchBtn.classList.remove('is-loading');
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: '<?php echo esc_js(__('Switch Failed', 'comet-ai-says')); ?>',
+                                    text: '<?php echo esc_js(__('Could not switch model. Please check settings.', 'comet-ai-says')); ?>'
+                                });
+                            }
+                        }
+                    });
                 });
             }
         }
@@ -1744,13 +1848,10 @@ class AdminInterface
     public static function get_usage_stats(): array
     {
         $current_model = Config::get_option(Config::KEY_GEMINI_MODEL, 'gemini-3.6-flash');
-        $usage_stats = get_transient('wpcmt_aisays_daily_usage') ?: self::initialize_usage_stats($current_model);
+        $usage_stats   = get_transient('wpcmt_aisays_daily_usage') ?: self::initialize_usage_stats($current_model);
 
-        if ($usage_stats['model'] !== $current_model) {
-            $usage_stats['limits'] = Config::get_model_limits($current_model);
-            $usage_stats['model'] = $current_model;
-            set_transient('wpcmt_aisays_daily_usage', $usage_stats, DAY_IN_SECONDS);
-        }
+        $usage_stats['limits'] = Config::get_model_limits($current_model);
+        $usage_stats['model']  = $current_model;
 
         return $usage_stats;
     }
@@ -1807,14 +1908,18 @@ class AdminInterface
             ],
         ];
 
+        $current_model_key = sanitize_key($usage_stats['model'] ?? 'gemini-3.6-flash');
+        $quota_block_transient = get_transient('wpcmt_aisays_quota_block_'.$current_model_key);
+
         $data = [
             'model' => $usage_stats['model'] ?? 'gemini-3.6-flash',
             'provider' => $current_provider,
             'provider_label' => ('gemini' === $current_provider) ? 'Google Gemini' : 'OpenAI GPT',
-            'provider_url' => ('gemini' === $current_provider) ? 'https://aistudio.google.com/app/apikey' : 'https://platform.openai.com/usage',
-            'provider_btn_text' => ('gemini' === $current_provider) ? __('Open Google AI Studio', 'comet-ai-says') : __('Open OpenAI Dashboard', 'comet-ai-says'),
+            'provider_url' => ('gemini' === $current_provider) ? 'https://aistudio.google.com/rate-limit?timeRange=last-hour' : 'https://platform.openai.com/usage',
+            'provider_btn_text' => ('gemini' === $current_provider) ? __('View Live Quota on Google AI Studio', 'comet-ai-says') : __('Open OpenAI Dashboard', 'comet-ai-says'),
             'total_generated' => number_format((int) get_option('wpcmt_aisays_total_generations', 0)),
             'metrics' => $metrics,
+            'quota_alert' => !empty($quota_block_transient) ? (string) $quota_block_transient : null,
         ];
 
         return new \WP_REST_Response($data, 200);
@@ -2358,8 +2463,9 @@ class AdminInterface
                                 <div class="is-flex is-align-items-center" style="max-width: 450px;">
                                     <input type="range" id="wpcmt_aisays_max_tokens"
                                         name="wpcmt_aisays_settings[<?php echo esc_attr(Config::KEY_MAX_TOKENS); ?>]"
-                                        min="400" max="4000" step="100"
+                                        min="400" max="8000" step="100"
                                         value="<?php echo esc_attr($current_max_tokens); ?>"
+                                        data-saved-value="<?php echo esc_attr($current_max_tokens); ?>"
                                         style="flex-grow: 1;" />
                                     <span id="max-tokens-value"
                                         class="tag is-primary is-light ml-3 has-text-weight-bold">
@@ -2485,8 +2591,8 @@ class AdminInterface
             $ai_description = '';
         }
         $product_language = get_post_meta($post->ID, '_wpcmt_aisays_language', true);
-        $global_language = get_option(Config::OPTION_LANGUAGE, 'english');
-        $provider = get_option(Config::OPTION_PROVIDER, 'gemini');
+        $global_language = Config::get_option(Config::KEY_LANGUAGE, 'english');
+        $provider = Config::get_option(Config::KEY_PROVIDER, 'gemini');
         $provider_name = 'gemini' === $provider ? 'Gemini' : 'OpenAI';
 
         wp_nonce_field('wpcmt_aisays_nonce', 'wpcmt_aisays_nonce');
@@ -2716,6 +2822,32 @@ class AdminInterface
 
         set_transient(Config::TRANSIENT_SKIP_ONBOARDING, true, 30 * DAY_IN_SECONDS);
         wp_send_json_success();
+    }
+
+    public function switch_model_callback(): void
+    {
+        check_ajax_referer('wpcmt_aisays_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(esc_html__('Permission denied.', 'comet-ai-says'), 403);
+        }
+
+        $new_model = isset($_POST['model']) ? sanitize_text_field(wp_unslash($_POST['model'])) : '';
+        $valid_models = array_keys(Config::get_gemini_models());
+        if (!in_array($new_model, $valid_models, true)) {
+            $new_model = 'gemini-3.5-flash-lite';
+        }
+
+        Config::update_setting('gemini_model', $new_model);
+
+        wp_send_json_success([
+            'model' => $new_model,
+            'message' => sprintf(
+                /* translators: %s: model name */
+                esc_html__('Model switched to %s.', 'comet-ai-says'),
+                $new_model
+            ),
+        ]);
     }
 }
 ?>

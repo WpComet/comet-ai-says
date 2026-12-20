@@ -40,7 +40,7 @@ class TestRunner
             [
                 'key'         => 'quota_and_fallbacks',
                 'name'        => __('Rate Limits & Fallback Cascade Readiness', 'comet-ai-says'),
-                'description' => __('Verifies current model quota and tests whether backup models (Gemini 3.6, 3.5, 2.5) are available.', 'comet-ai-says'),
+                'description' => __('Verifies current model quota and tests whether backup models (Gemini 3.6, 3.5, 3.5 Lite, 2.5) are available.', 'comet-ai-says'),
                 'icon'        => 'dashicons-shield',
             ],
             [

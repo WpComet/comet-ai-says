@@ -2,6 +2,7 @@ const { execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const readline = require('readline');
+const { verifyChangelog } = require('./check-changelog');
 
 const rootDir = path.resolve(__dirname, '..');
 
@@ -112,6 +113,9 @@ async function runRelease() {
     if (type === 'major') newVersion = `${parts[0] + 1}.0.0`;
     else if (type === 'minor') newVersion = `${parts[0]}.${parts[1] + 1}.0`;
     else newVersion = `${parts[0]}.${parts[1]}.${parts[2] + 1}`;
+
+    // Verify readme.txt Changelog documentation for target version
+    verifyChangelog(newVersion, rootDir);
 
     let finalCommitMsg = customMsg;
     if (!finalCommitMsg) {

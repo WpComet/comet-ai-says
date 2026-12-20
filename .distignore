@@ -17,6 +17,7 @@
 /assets/screenshots
 /dev
 /dev_llm
+/dev_llm/probe.php
 /tests
 agent_memory.md
 AGENTS.md

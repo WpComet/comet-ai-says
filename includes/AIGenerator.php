@@ -9,8 +9,18 @@ defined('ABSPATH') || exit;
  */
 class AIGenerator
 {
+    public const GEMINI_FALLBACK_MODELS = [
+        'gemini-3.6-flash',
+        'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+    ];
+
     private $provider;
     private $api_key;
+    private string $last_used_model = '';
+    private bool $last_used_fallback = false;
+    private string $last_primary_model = '';
+    private string $last_fallback_reason = '';
     private static $instance = null;
 
     public function __construct()
@@ -62,6 +72,16 @@ class AIGenerator
         if (!$product instanceof \WC_Product) {
             return 'AI Error: ' . esc_html__('Invalid product.', 'comet-ai-says');
         }
+
+        // Refresh active provider & key in case settings were updated during this request lifecycle.
+        $this->provider = Config::get_option(Config::KEY_PROVIDER, 'gemini');
+        $this->api_key  = ('gemini' === $this->provider)
+            ? Config::get_option(Config::KEY_GEMINI_KEY, '')
+            : Config::get_option(Config::KEY_OPENAI_KEY, '');
+        $this->last_used_model      = '';
+        $this->last_used_fallback   = false;
+        $this->last_primary_model   = '';
+        $this->last_fallback_reason = '';
 
         if (empty($this->api_key)) {
             return 'AI Error: ' . esc_html__('API key is missing. Please configure your API key in Settings.', 'comet-ai-says');
@@ -212,7 +232,183 @@ class AIGenerator
     }
 
     /**
-     * Resilient HTTP POST with automatic retry on transient network/DNS blips.
+     * Get resilient Gemini fallback candidate models, optionally excluding the active primary model.
+     *
+     * @return string[]
+     */
+    public static function get_gemini_fallback_models(?string $exclude_model = null): array
+    {
+        if (null === $exclude_model || '' === $exclude_model) {
+            return self::GEMINI_FALLBACK_MODELS;
+        }
+
+        return array_values(array_filter(
+            self::GEMINI_FALLBACK_MODELS,
+            static fn(string $candidate): bool => $candidate !== $exclude_model
+        ));
+    }
+
+    /**
+     * Determine model-specific Gemini thinkingConfig to prevent hidden reasoning tokens from stalling generation.
+     *
+     * @return array<string, mixed>
+     */
+    public static function get_gemini_thinking_config(string $model): array
+    {
+        $m = strtolower(trim($model));
+        if ('' === $m) {
+            return [];
+        }
+
+        $minimal_models = [
+            'gemini-3.6-flash',
+            'gemini-3.5-flash',
+            'gemini-flash-lite-latest',
+            'gemini-3.1-flash-lite',
+            'gemini-3.1-flash-lite-preview',
+        ];
+
+        if (in_array($m, $minimal_models, true)) {
+            return ['thinkingLevel' => 'MINIMAL'];
+        }
+
+        if (0 === strpos($m, 'gemini-2.5-flash')) {
+            return ['thinkingBudget' => 0];
+        }
+
+        if (
+            0 === strpos($m, 'gemini-3') ||
+            0 === strpos($m, 'gemini-4') ||
+            'gemini-flash-latest' === $m ||
+            'gemini-pro-latest' === $m
+        ) {
+            return ['thinkingLevel' => 'LOW'];
+        }
+
+        return [];
+    }
+
+    /**
+     * Determine primary request timeout in seconds for a Gemini model.
+     *
+     * Flash models with fallback recovery fail over at 15s so upstream congestion stalls
+     * (e.g. 0-byte hangs on 3.8/3.7) recover quickly instead of waiting 30s before fallback.
+     */
+    public static function get_gemini_primary_timeout(string $model): int
+    {
+        $m             = strtolower(trim($model));
+        $has_fallbacks = !empty(self::get_gemini_fallback_models($model));
+
+        $is_flagship_reasoning = (
+            false !== strpos($m, 'pro') ||
+            false !== strpos($m, 'argon')
+        );
+
+        if ($is_flagship_reasoning) {
+            return $has_fallbacks ? 25 : 35;
+        }
+
+        return $has_fallbacks ? 12 : 25;
+    }
+
+    /**
+     * Format a concise fallback trigger summary for admin notifications and logs.
+     */
+    public static function format_fallback_reason(
+        int $error_code,
+        string $status,
+        string $error_message,
+        bool $is_timeout = false,
+        int $timeout_seconds = 15
+    ): string {
+        if (
+            $is_timeout ||
+            false !== strpos($error_message, 'cURL error 28') ||
+            false !== stripos($error_message, 'timed out')
+        ) {
+            /* translators: %d: Timeout threshold in seconds. */
+            return sprintf(__('timed out after %ds', 'comet-ai-says'), $timeout_seconds);
+        }
+
+        if (503 === $error_code || 'UNAVAILABLE' === $status) {
+            return __('HTTP 503 high demand', 'comet-ai-says');
+        }
+
+        if (429 === $error_code || 'RESOURCE_EXHAUSTED' === $status) {
+            return __('HTTP 429 quota limit', 'comet-ai-says');
+        }
+
+        if (404 === $error_code || 'NOT_FOUND' === $status) {
+            return __('HTTP 404 model unavailable', 'comet-ai-says');
+        }
+
+        if ($error_code > 0) {
+            return sprintf('HTTP %d', $error_code);
+        }
+
+        return __('request failed', 'comet-ai-says');
+    }
+
+    /**
+     * Return the token-limit parameter expected by the given OpenAI model.
+     */
+    public static function get_openai_token_param(string $model): string
+    {
+        $m = strtolower(trim($model));
+
+        if (
+            0 === strpos($m, 'gpt-3.5') ||
+            0 === strpos($m, 'gpt-4-turbo') ||
+            'gpt-4' === $m
+        ) {
+            return 'max_tokens';
+        }
+
+        return 'max_completion_tokens';
+    }
+
+    /**
+     * Determine whether the selected OpenAI model accepts base64 vision inputs.
+     */
+    public static function supports_openai_vision(string $model): bool
+    {
+        $m = strtolower(trim($model));
+
+        if (
+            0 === strpos($m, 'gpt-3.5') ||
+            0 === strpos($m, 'o1-mini') ||
+            0 === strpos($m, 'o1-preview')
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Extract generated non-thought text from a Gemini generateContent response payload.
+     */
+    private function extract_gemini_text(array $body): string
+    {
+        if (!isset($body['candidates'][0]['content']['parts']) || !is_array($body['candidates'][0]['content']['parts'])) {
+            return '';
+        }
+
+        $output_text = '';
+        foreach ($body['candidates'][0]['content']['parts'] as $part) {
+            if (isset($part['thought']) && true === $part['thought']) {
+                continue;
+            }
+            if (isset($part['text'])) {
+                $output_text .= $part['text'];
+            }
+        }
+
+        return trim($output_text);
+    }
+
+    /**
+     * Resilient HTTP POST with fast retry strictly for DNS/socket setup blips (never retries timeouts).
      */
     private function safe_remote_post(string $url, array $args, int $max_retries = 2)
     {
@@ -240,17 +436,28 @@ class AIGenerator
             }
 
             $error_message = $response->get_error_message();
-            $is_transient  = (
-                false !== strpos($error_message, 'cURL error 6') ||
-                false !== strpos($error_message, 'Could not resolve host') ||
+
+            // Never retry cURL error 28 timeouts; escalate immediately to fallback cascade or fail fast.
+            $is_timeout = (
                 false !== strpos($error_message, 'cURL error 28') ||
-                false !== strpos($error_message, 'timed out') ||
-                false !== strpos($error_message, 'Connection reset')
+                false !== stripos($error_message, 'timed out')
+            );
+            if ($is_timeout) {
+                $this->log_debug("Request timed out ({$error_message}). Skipping transport retry.");
+                break;
+            }
+
+            $is_fast_transient = (
+                false !== strpos($error_message, 'cURL error 6') ||
+                false !== stripos($error_message, 'Could not resolve host') ||
+                false !== stripos($error_message, 'Connection reset') ||
+                false !== stripos($error_message, 'SSL connect error') ||
+                false !== stripos($error_message, 'Empty reply')
             );
 
-            if ($is_transient && $attempt <= $max_retries) {
-                $this->log_debug("Network blip ({$error_message}). Retrying attempt {$attempt}/{$max_retries}...");
-                usleep(500000); // 500ms
+            if ($is_fast_transient && $attempt <= $max_retries) {
+                $this->log_debug("Fast transient network error ({$error_message}). Retrying attempt {$attempt}/{$max_retries}...");
+                usleep(250000); // 250ms
                 continue;
             }
 
@@ -263,7 +470,7 @@ class AIGenerator
     }
 
     /**
-     * Execute Gemini API call with multimodal support.
+     * Execute Gemini API call with multimodal support, thinking optimization, and bounded fallbacks.
      */
     private function call_gemini_api(string $prompt, ?int $product_id = null)
     {
@@ -271,15 +478,26 @@ class AIGenerator
         $gemini_model = Config::normalize_gemini_model($raw_model);
         $max_tokens   = (int) Config::get_option(Config::KEY_MAX_TOKENS, 1500);
 
+        $this->last_used_model      = $gemini_model;
+        $this->last_used_fallback   = false;
+        $this->last_primary_model   = $gemini_model;
+        $this->last_fallback_reason = '';
+
+        $max_exec = function_exists('ini_get') ? (int) ini_get('max_execution_time') : 0;
+        $budget   = ($max_exec > 0) ? min(55.0, max(18.0, (float) $max_exec - 2.0)) : 55.0;
+        $deadline = microtime(true) + $budget;
+
         $api_version = 'v1beta';
         // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
-        $api_url     = "https://generativelanguage.googleapis.com/{$api_version}/models/{$gemini_model}:generateContent?key=" . $this->api_key;
-        $parts       = [['text' => $prompt]];
+        $api_url    = "https://generativelanguage.googleapis.com/{$api_version}/models/{$gemini_model}:generateContent?key=" . $this->api_key;
+        $parts      = [['text' => $prompt]];
+        $image_data = null;
 
         if ($product_id && get_post_thumbnail_id($product_id)) {
-            $image_data = $this->prepare_image_data($product_id);
-            if (!empty($image_data['base64'])) {
-                $parts[] = [
+            $prepared = $this->prepare_image_data($product_id);
+            if (is_array($prepared) && !empty($prepared['base64'])) {
+                $image_data = $prepared;
+                $parts[]    = [
                     'inline_data' => [
                         'mime_type' => $image_data['mime_type'],
                         'data'      => $image_data['base64'],
@@ -288,207 +506,329 @@ class AIGenerator
             }
         }
 
+        // Circuit breaker: If this model hit a 429 quota exhaustion recently, skip straight to fallback
+        // so users and bulk batches don't waste time waiting for a known-exhausted upstream endpoint.
+        $quota_block = get_transient('wpcmt_aisays_quota_block_' . sanitize_key($gemini_model));
+        if (!empty($quota_block) && !empty(self::get_gemini_fallback_models($gemini_model))) {
+            $this->log_debug("Gemini Quota Circuit Breaker Active | Model: {$gemini_model} | Bypassing primary attempt.");
+            $this->last_fallback_reason = __('HTTP 429 quota limit (active)', 'comet-ai-says');
+            $candidate_fallbacks        = self::get_gemini_fallback_models($gemini_model);
+            foreach ($candidate_fallbacks as $candidate) {
+                $remaining = (int) floor($deadline - microtime(true));
+                if ($remaining < 5) {
+                    break;
+                }
+                $fb_error = '';
+                $fallback = $this->fallback_gemini_api($prompt, $image_data, $candidate, min(20, $remaining), $fb_error);
+                if (is_string($fallback) && '' !== $fallback) {
+                    $this->last_used_model    = $candidate;
+                    $this->last_used_fallback = true;
+                    return $fallback;
+                }
+            }
+        }
+
+        $generation_config = ['maxOutputTokens' => $max_tokens];
+        $thinking_config   = self::get_gemini_thinking_config($gemini_model);
+        if (!empty($thinking_config)) {
+            $generation_config['thinkingConfig'] = $thinking_config;
+        }
+
+        $primary_timeout = self::get_gemini_primary_timeout($gemini_model);
+
         $request_body = [
             'contents'         => [['parts' => $parts]],
-            'generationConfig' => [
-                'maxOutputTokens' => $max_tokens,
-            ],
+            'generationConfig' => $generation_config,
         ];
 
         $response = $this->safe_remote_post($api_url, [
             'headers' => ['Content-Type' => 'application/json'],
             'body'    => wp_json_encode($request_body),
-            'timeout' => 60,
+            'timeout' => $primary_timeout,
         ]);
 
-        if (is_wp_error($response)) {
-            return 'Network Error: ' . $response->get_error_message();
+        $is_wp_err       = is_wp_error($response);
+        $primary_err_msg = $is_wp_err ? $response->get_error_message() : '';
+
+        // Total DNS failure cannot be salvaged by switching models on the same host.
+        if ($is_wp_err && (false !== strpos($primary_err_msg, 'cURL error 6') || false !== stripos($primary_err_msg, 'Could not resolve host'))) {
+            return 'Network Error: ' . $primary_err_msg;
         }
 
-        $response_code = wp_remote_retrieve_response_code($response);
-        $body          = json_decode(wp_remote_retrieve_body($response), true);
+        $response_code = $is_wp_err ? 0 : (int) wp_remote_retrieve_response_code($response);
+        $body          = $is_wp_err ? [] : (json_decode(wp_remote_retrieve_body($response), true) ?: []);
 
-        if (200 === $response_code && isset($body['candidates'][0]['content']['parts'])) {
-            $output_text = '';
-            foreach ($body['candidates'][0]['content']['parts'] as $part) {
-                if (isset($part['thought']) && true === $part['thought']) {
-                    continue;
-                }
-                if (isset($part['text'])) {
-                    $output_text .= $part['text'];
-                }
-            }
-
-            $output_text = trim($output_text);
+        if (!$is_wp_err && 200 === $response_code) {
+            delete_transient('wpcmt_aisays_quota_block_' . sanitize_key($gemini_model));
+            $output_text = $this->extract_gemini_text($body);
             if (!empty($output_text)) {
                 return $output_text;
             }
-        }
 
-        if (isset($body['candidates'][0]['finishReason']) && 'STOP' !== $body['candidates'][0]['finishReason']) {
-            return sprintf(
-                'AI Error: Generation halted with reason: %s',
-                esc_html($body['candidates'][0]['finishReason'])
-            );
-        }
-
-        // Error handling & quota fallback
-        $error         = $body['error'] ?? [];
-        $error_code    = $error['code'] ?? $response_code;
-        $error_message = $error['message'] ?? 'Unknown Gemini API error';
-        $status        = $error['status'] ?? '';
-
-        if (429 == $error_code || 'RESOURCE_EXHAUSTED' === $status || 503 == $error_code || 'UNAVAILABLE' === $status) {
-            $this->log_debug("Gemini Busy/Quota Error | Model: {$gemini_model} | Code: {$error_code} | {$error_message}");
-
-            // If selected model is overloaded or quota-restricted, attempt fallback across resilient candidate models
-            $candidate_fallbacks = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
-            foreach ($candidate_fallbacks as $candidate) {
-                if ($candidate === $gemini_model) {
-                    continue;
-                }
-                $fallback = $this->fallback_gemini_api($prompt, $product_id, $candidate);
-                if ($fallback) {
-                    return $fallback;
-                }
+            if (isset($body['candidates'][0]['finishReason']) && 'STOP' !== $body['candidates'][0]['finishReason']) {
+                return sprintf(
+                    'AI Error: Generation halted with reason: %s (model %s)',
+                    esc_html($body['candidates'][0]['finishReason']),
+                    esc_html($gemini_model)
+                );
             }
-
-            if (503 == $error_code || 'UNAVAILABLE' === $status) {
-                return 'AI Service Unavailable: ' . esc_html__('Google AI service is currently experiencing temporary high demand for this model. Please try again in a moment, or switch to Gemini 3.5 Flash or Gemini 2.5 Flash in Settings.', 'comet-ai-says');
-            }
-
-            return 'AI Quota Error: ' . esc_html__('Gemini API quota exceeded for the selected model. Try switching to Gemini 3.5 Flash or check your limits at https://ai.google.dev/gemini-api/docs/rate-limits', 'comet-ai-says');
         }
 
-        // Automatic recovery: If Gemini rejects the image (e.g. 400 INVALID_ARGUMENT with image error), retry text-only
-        if (400 == $error_code && count($parts) > 1 && (false !== stripos($error_message, 'image') || 'INVALID_ARGUMENT' === $status)) {
+        $error         = is_array($body['error'] ?? null) ? $body['error'] : [];
+        $error_code    = $is_wp_err ? 0 : (int) ($error['code'] ?? $response_code);
+        $error_message = $is_wp_err ? $primary_err_msg : (string) ($error['message'] ?? sprintf('HTTP %d with empty response body', $response_code));
+        $status        = $is_wp_err ? 'TIMEOUT' : (string) ($error['status'] ?? '');
+
+        // Retry once without thinkingConfig if the model rejects thinkingConfig syntax.
+        if (400 === $error_code && isset($generation_config['thinkingConfig']) && false !== stripos($error_message, 'thinking')) {
+            $this->log_debug("Gemini {$gemini_model} rejected thinkingConfig ({$error_message}). Retrying without thinkingConfig.");
+            unset($generation_config['thinkingConfig']);
+            $retry_timeout = max(10, min($primary_timeout, (int) floor($deadline - microtime(true))));
+            $retry_res     = $this->safe_remote_post($api_url, [
+                'headers' => ['Content-Type' => 'application/json'],
+                'body'    => wp_json_encode([
+                    'contents'         => [['parts' => $parts]],
+                    'generationConfig' => $generation_config,
+                ]),
+                'timeout' => $retry_timeout,
+            ]);
+            if (!is_wp_error($retry_res) && 200 === (int) wp_remote_retrieve_response_code($retry_res)) {
+                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true) ?: [];
+                $retry_text = $this->extract_gemini_text($retry_body);
+                if (!empty($retry_text)) {
+                    return $retry_text;
+                }
+            } elseif (!is_wp_error($retry_res)) {
+                $response_code = (int) wp_remote_retrieve_response_code($retry_res);
+                $body          = json_decode(wp_remote_retrieve_body($retry_res), true) ?: [];
+                $error         = is_array($body['error'] ?? null) ? $body['error'] : [];
+                $error_code    = (int) ($error['code'] ?? $response_code);
+                $error_message = (string) ($error['message'] ?? sprintf('HTTP %d', $response_code));
+                $status        = (string) ($error['status'] ?? '');
+            } else {
+                $is_wp_err     = true;
+                $error_code    = 0;
+                $error_message = $retry_res->get_error_message();
+                $status        = 'TIMEOUT';
+            }
+        }
+
+        // Automatic recovery: If Gemini rejects the image (400 INVALID_ARGUMENT), retry text-only.
+        if (!$is_wp_err && 400 === $error_code && count($parts) > 1 && (false !== stripos($error_message, 'image') || 'INVALID_ARGUMENT' === $status)) {
             $this->log_debug("Gemini multimodal image error ({$error_message}). Automatically recovering with text-only payload.");
-            $text_body = [
+            $retry_timeout = max(10, min(30, (int) floor($deadline - microtime(true))));
+            $text_body     = [
                 'contents'         => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => [
-                    'maxOutputTokens' => $max_tokens,
-                ],
+                'generationConfig' => $generation_config,
             ];
             $retry_res = $this->safe_remote_post($api_url, [
                 'headers' => ['Content-Type' => 'application/json'],
                 'body'    => wp_json_encode($text_body),
-                'timeout' => 60,
+                'timeout' => $retry_timeout,
             ]);
-            if (!is_wp_error($retry_res) && 200 === wp_remote_retrieve_response_code($retry_res)) {
-                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true);
-                if (isset($retry_body['candidates'][0]['content']['parts'])) {
-                    $retry_text = '';
-                    foreach ($retry_body['candidates'][0]['content']['parts'] as $p) {
-                        if (isset($p['thought']) && true === $p['thought']) {
-                            continue;
-                        }
-                        if (isset($p['text'])) {
-                            $retry_text .= $p['text'];
-                        }
-                    }
-                    $retry_text = trim($retry_text);
-                    if (!empty($retry_text)) {
-                        return $retry_text;
-                    }
+            if (!is_wp_error($retry_res) && 200 === (int) wp_remote_retrieve_response_code($retry_res)) {
+                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true) ?: [];
+                $retry_text = $this->extract_gemini_text($retry_body);
+                if (!empty($retry_text)) {
+                    return $retry_text;
+                }
+            } elseif (is_wp_error($retry_res)) {
+                $is_wp_err     = true;
+                $error_code    = 0;
+                $error_message = $retry_res->get_error_message();
+                $status        = 'TIMEOUT';
+            } else {
+                $response_code = (int) wp_remote_retrieve_response_code($retry_res);
+                $body          = json_decode(wp_remote_retrieve_body($retry_res), true) ?: [];
+                $error         = is_array($body['error'] ?? null) ? $body['error'] : [];
+                $error_code    = (int) ($error['code'] ?? $response_code);
+                $error_message = (string) ($error['message'] ?? sprintf('HTTP %d', $response_code));
+                $status        = (string) ($error['status'] ?? '');
+            }
+        }
+
+        // Fallback cascade triggers on timeouts, quota exhaustion, transient outages, or retired model 404s.
+        $should_fallback = (
+            $is_wp_err ||
+            in_array($error_code, [404, 429, 500, 502, 503, 504], true) ||
+            in_array($status, ['RESOURCE_EXHAUSTED', 'UNAVAILABLE', 'NOT_FOUND', 'INTERNAL', 'DEADLINE_EXCEEDED'], true)
+        );
+
+        if ($should_fallback) {
+            $primary_reason             = $is_wp_err ? $error_message : trim("HTTP {$error_code} {$status}: {$error_message}");
+            $this->last_fallback_reason = self::format_fallback_reason($error_code, $status, $error_message, $is_wp_err, $primary_timeout);
+            $this->log_debug("Gemini Fallback Trigger | Model: {$gemini_model} | {$primary_reason}");
+
+            if (429 === $error_code || 'RESOURCE_EXHAUSTED' === $status) {
+                $block_msg = !empty($error['message']) ? (string) $error['message'] : $error_message;
+                set_transient('wpcmt_aisays_quota_block_' . sanitize_key($gemini_model), substr($block_msg, 0, 320), 2 * HOUR_IN_SECONDS);
+            }
+
+            $attempt_notes       = [];
+            $candidate_fallbacks = self::get_gemini_fallback_models($gemini_model);
+
+            foreach ($candidate_fallbacks as $candidate) {
+                $remaining = (int) floor($deadline - microtime(true));
+                if ($remaining < 5) {
+                    $attempt_notes[] = "{$candidate}: skipped (time budget reached)";
+                    break;
+                }
+
+                $fb_timeout = min(20, $remaining);
+                $fb_error   = '';
+                $fallback   = $this->fallback_gemini_api($prompt, $image_data, $candidate, $fb_timeout, $fb_error);
+
+                if (is_string($fallback) && '' !== $fallback) {
+                    $this->last_used_model    = $candidate;
+                    $this->last_used_fallback = true;
+                    return $fallback;
+                }
+
+                if ('' !== $fb_error) {
+                    $attempt_notes[] = "{$candidate}: {$fb_error}";
                 }
             }
+
+            $attempts_suffix = !empty($attempt_notes)
+                ? ' [Fallbacks tried: ' . implode('; ', $attempt_notes) . ']'
+                : '';
+
+            if ($is_wp_err) {
+                return sprintf(
+                    'Network Error: %1$s failed (%2$s).%3$s',
+                    esc_html($gemini_model),
+                    esc_html($error_message),
+                    esc_html($attempts_suffix)
+                );
+            }
+
+            if (503 === $error_code || 'UNAVAILABLE' === $status) {
+                return 'AI Service Unavailable: ' . sprintf(
+                    /* translators: 1: Model ID, 2: Upstream error message, 3: Fallback attempt summary. */
+                    esc_html__('Model %1$s is temporarily experiencing high demand (%2$s).%3$s', 'comet-ai-says'),
+                    esc_html($gemini_model),
+                    esc_html(substr($error_message, 0, 140)),
+                    esc_html($attempts_suffix)
+                );
+            }
+
+            if (429 === $error_code || 'RESOURCE_EXHAUSTED' === $status) {
+                return 'AI Quota Error: ' . sprintf(
+                    /* translators: 1: Model ID, 2: Upstream error message, 3: Fallback attempt summary. */
+                    esc_html__('Quota exceeded for %1$s (%2$s). Try Gemini 3.6 Flash or Gemini 3.5 Flash-Lite in Settings.%3$s', 'comet-ai-says'),
+                    esc_html($gemini_model),
+                    esc_html(substr($error_message, 0, 140)),
+                    esc_html($attempts_suffix)
+                );
+            }
+
+            return sprintf(
+                'AI Error (%d - %s) for model %s: %s%s',
+                $error_code,
+                esc_html($status),
+                esc_html($gemini_model),
+                esc_html($error_message),
+                esc_html($attempts_suffix)
+            );
         }
 
         return sprintf(
             'AI Error (%d - %s) for model %s: %s',
             $error_code,
-            $status,
-            $gemini_model,
+            esc_html($status),
+            esc_html($gemini_model),
             esc_html($error_message)
         );
     }
 
     /**
-     * Fallback to lightweight Gemini Flash when model quota is exceeded or unavailable.
+     * Fallback to fast, resilient Gemini Flash when the primary model times out or hits limits.
+     *
+     * @param array|null $image_data Pre-encoded image payload from primary attempt, or null for text-only.
+     * @return string|false
      */
-    private function fallback_gemini_api(string $prompt, ?int $product_id = null, string $fallback_model = 'gemini-3.6-flash')
-    {
+    private function fallback_gemini_api(
+        string $prompt,
+        ?array $image_data = null,
+        string $fallback_model = 'gemini-3.6-flash',
+        int $timeout = 20,
+        string &$error_out = ''
+    ) {
         // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
         $api_url    = "https://generativelanguage.googleapis.com/v1beta/models/{$fallback_model}:generateContent?key=" . $this->api_key;
         $max_tokens = (int) Config::get_option(Config::KEY_MAX_TOKENS, 1500);
 
         $parts = [['text' => $prompt]];
-
-        if ($product_id && get_post_thumbnail_id($product_id)) {
-            $image_data = $this->prepare_image_data($product_id);
-            if (!empty($image_data['base64'])) {
-                $parts[] = [
-                    'inline_data' => [
-                        'mime_type' => $image_data['mime_type'],
-                        'data'      => $image_data['base64'],
-                    ],
-                ];
-            }
+        if (is_array($image_data) && !empty($image_data['base64'])) {
+            $parts[] = [
+                'inline_data' => [
+                    'mime_type' => $image_data['mime_type'],
+                    'data'      => $image_data['base64'],
+                ],
+            ];
         }
 
-        $request_body = [
-            'contents'         => [['parts' => $parts]],
-            'generationConfig' => [
-                'maxOutputTokens' => $max_tokens,
-            ],
-        ];
+        $generation_config = ['maxOutputTokens' => $max_tokens];
+        $thinking_config   = self::get_gemini_thinking_config($fallback_model);
+        if (!empty($thinking_config)) {
+            $generation_config['thinkingConfig'] = $thinking_config;
+        }
 
         $response = $this->safe_remote_post($api_url, [
             'headers' => ['Content-Type' => 'application/json'],
-            'body'    => wp_json_encode($request_body),
-            'timeout' => 45,
+            'body'    => wp_json_encode([
+                'contents'         => [['parts' => $parts]],
+                'generationConfig' => $generation_config,
+            ]),
+            'timeout' => $timeout,
         ]);
 
         if (is_wp_error($response)) {
+            $error_out = substr($response->get_error_message(), 0, 120);
             return false;
         }
 
-        $body = json_decode(wp_remote_retrieve_body($response), true);
+        $code = (int) wp_remote_retrieve_response_code($response);
+        $body = json_decode(wp_remote_retrieve_body($response), true) ?: [];
 
-        if (isset($body['candidates'][0]['content']['parts'])) {
-            $output_text = '';
-            foreach ($body['candidates'][0]['content']['parts'] as $part) {
-                if (isset($part['thought']) && true === $part['thought']) {
-                    continue;
-                }
-                if (isset($part['text'])) {
-                    $output_text .= $part['text'];
-                }
+        if (200 === $code) {
+            $output_text = $this->extract_gemini_text($body);
+            if (!empty($output_text)) {
+                return $output_text;
             }
-            $output_text = trim($output_text);
-            return !empty($output_text) ? $output_text : false;
+            $error_out = 'empty candidate (' . ($body['candidates'][0]['finishReason'] ?? 'unknown') . ')';
+            return false;
         }
 
-        // Retry text-only if fallback failed due to image error
-        $fallback_err = $body['error'] ?? [];
-        if (isset($fallback_err['code']) && 400 == $fallback_err['code'] && count($parts) > 1) {
-            $text_body = [
-                'contents'         => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => [
-                    'maxOutputTokens' => $max_tokens,
-                ],
-            ];
+        $fallback_err = is_array($body['error'] ?? null) ? $body['error'] : [];
+        $err_msg      = (string) ($fallback_err['message'] ?? "HTTP {$code}");
+        $error_out    = "HTTP {$code} (" . substr($err_msg, 0, 100) . ')';
+
+        // Retry without thinkingConfig or image if fallback rejects 400 payload
+        if (400 === $code && (isset($generation_config['thinkingConfig']) || count($parts) > 1)) {
+            $clean_config = ['maxOutputTokens' => $max_tokens];
+            if (isset($generation_config['thinkingConfig']) && false === stripos($err_msg, 'thinking')) {
+                $clean_config['thinkingConfig'] = $generation_config['thinkingConfig'];
+            }
+            $use_parts = count($parts) > 1 && (false !== stripos($err_msg, 'image') || 'INVALID_ARGUMENT' === ($fallback_err['status'] ?? ''))
+                ? [['text' => $prompt]]
+                : $parts;
+
             $retry_res = $this->safe_remote_post($api_url, [
                 'headers' => ['Content-Type' => 'application/json'],
-                'body'    => wp_json_encode($text_body),
-                'timeout' => 45,
+                'body'    => wp_json_encode([
+                    'contents'         => [['parts' => $use_parts]],
+                    'generationConfig' => $clean_config,
+                ]),
+                'timeout' => $timeout,
             ]);
-            if (!is_wp_error($retry_res) && 200 === wp_remote_retrieve_response_code($retry_res)) {
-                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true);
-                if (isset($retry_body['candidates'][0]['content']['parts'])) {
-                    $retry_text = '';
-                    foreach ($retry_body['candidates'][0]['content']['parts'] as $p) {
-                        if (isset($p['thought']) && true === $p['thought']) {
-                            continue;
-                        }
-                        if (isset($p['text'])) {
-                            $retry_text .= $p['text'];
-                        }
-                    }
-                    $retry_text = trim($retry_text);
-                    if (!empty($retry_text)) {
-                        return $retry_text;
-                    }
+
+            if (!is_wp_error($retry_res) && 200 === (int) wp_remote_retrieve_response_code($retry_res)) {
+                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true) ?: [];
+                $retry_text = $this->extract_gemini_text($retry_body);
+                if (!empty($retry_text)) {
+                    $error_out = '';
+                    return $retry_text;
                 }
             }
         }
@@ -497,7 +837,7 @@ class AIGenerator
     }
 
     /**
-     * Execute OpenAI API call with multimodal support.
+     * Execute OpenAI API call with multimodal support and model-aware token limits.
      */
     private function call_openai_api(string $prompt, ?int $product_id = null)
     {
@@ -506,8 +846,14 @@ class AIGenerator
         $model      = Config::get_option(Config::KEY_OPENAI_MODEL, 'gpt-4o');
         $max_tokens = (int) Config::get_option(Config::KEY_MAX_TOKENS, 1500);
 
-        $use_image  = $product_id && get_post_thumbnail_id($product_id);
-        $image_data = null;
+        $this->last_used_model      = $model;
+        $this->last_used_fallback   = false;
+        $this->last_primary_model   = $model;
+        $this->last_fallback_reason = '';
+
+        $supports_vision = self::supports_openai_vision($model);
+        $use_image       = $supports_vision && $product_id && get_post_thumbnail_id($product_id);
+        $image_data      = null;
 
         if ($use_image) {
             $image_data = $this->prepare_image_data($product_id);
@@ -540,10 +886,20 @@ class AIGenerator
             ];
         }
 
+        $token_param = self::get_openai_token_param($model);
+        $lower_model = strtolower($model);
+        $is_reasoning = (
+            0 === strpos($lower_model, 'gpt-5') ||
+            0 === strpos($lower_model, 'o1') ||
+            0 === strpos($lower_model, 'o3') ||
+            0 === strpos($lower_model, 'o4')
+        );
+        $token_limit = ($is_reasoning && $max_tokens < 2000) ? 2000 : $max_tokens;
+
         $request_data = [
             'model'      => $model,
             'messages'   => $messages,
-            'max_tokens' => $max_tokens,
+            $token_param => $token_limit,
         ];
 
         $response = $this->safe_remote_post($api_url, [
@@ -552,7 +908,7 @@ class AIGenerator
                 'Authorization' => 'Bearer ' . $this->api_key,
             ],
             'body'    => wp_json_encode($request_data),
-            'timeout' => 45,
+            'timeout' => $is_reasoning ? 60 : 45,
         ]);
 
         if (is_wp_error($response)) {
@@ -560,16 +916,25 @@ class AIGenerator
             return 'Network Error: ' . $response->get_error_message();
         }
 
-        $body = json_decode(wp_remote_retrieve_body($response), true);
+        $response_code = (int) wp_remote_retrieve_response_code($response);
+        $body          = json_decode(wp_remote_retrieve_body($response), true) ?: [];
 
         if (isset($body['choices'][0]['message']['content'])) {
-            $content = trim($body['choices'][0]['message']['content']);
+            $content = trim((string) $body['choices'][0]['message']['content']);
             if (!empty($content)) {
                 return $content;
             }
         }
 
-        $error_msg = $body['error']['message'] ?? 'OpenAI API returned an empty or invalid response.';
+        $finish_reason = $body['choices'][0]['finish_reason'] ?? '';
+        if ('length' === $finish_reason) {
+            return sprintf(
+                'AI Error: Model %s reached the token limit before producing output. Please increase Max Response Tokens in Settings.',
+                esc_html($model)
+            );
+        }
+
+        $error_msg = (string) ($body['error']['message'] ?? "OpenAI API returned HTTP {$response_code} with an empty response.");
 
         // If OpenAI fails with an image error, automatically retry text-only
         if ($use_image && (false !== stripos($error_msg, 'image') || false !== stripos($error_msg, 'url'))) {
@@ -582,7 +947,7 @@ class AIGenerator
                         'content' => $prompt,
                     ],
                 ],
-                'max_tokens' => $max_tokens,
+                $token_param => $token_limit,
             ];
             $retry_res = $this->safe_remote_post($api_url, [
                 'headers' => [
@@ -590,12 +955,12 @@ class AIGenerator
                     'Authorization' => 'Bearer ' . $this->api_key,
                 ],
                 'body'    => wp_json_encode($text_request),
-                'timeout' => 45,
+                'timeout' => $is_reasoning ? 60 : 45,
             ]);
             if (!is_wp_error($retry_res)) {
-                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true);
+                $retry_body = json_decode(wp_remote_retrieve_body($retry_res), true) ?: [];
                 if (isset($retry_body['choices'][0]['message']['content'])) {
-                    $retry_content = trim($retry_body['choices'][0]['message']['content']);
+                    $retry_content = trim((string) $retry_body['choices'][0]['message']['content']);
                     if (!empty($retry_content)) {
                         return $retry_content;
                     }
@@ -603,7 +968,12 @@ class AIGenerator
             }
         }
 
-        return 'AI Error: ' . esc_html($error_msg);
+        return sprintf(
+            'AI Error (%d) for model %s: %s',
+            $response_code,
+            esc_html($model),
+            esc_html($error_msg)
+        );
     }
 
     /**
@@ -652,6 +1022,71 @@ class AIGenerator
     }
 
     /**
+     * Select the optimal local image candidate for AI vision payloads.
+     *
+     * @param array<int, array<string, mixed>> $candidates
+     * @return array<string, mixed>|null
+     */
+    public static function select_image_candidate(array $candidates, int $max_direct_bytes = 307200): ?array
+    {
+        if (empty($candidates)) {
+            return null;
+        }
+
+        $native_mimes = ['image/jpeg', 'image/png', 'image/webp'];
+
+        // Pass 1: Natively supported formats <= max_direct_bytes with >= 400px longest dimension (zero re-encode).
+        $direct_matches = [];
+        foreach ($candidates as $cand) {
+            $mime   = strtolower((string) ($cand['mime'] ?? ''));
+            $bytes  = (int) ($cand['bytes'] ?? 0);
+            $maxdim = max((int) ($cand['width'] ?? 0), (int) ($cand['height'] ?? 0));
+
+            if (
+                in_array($mime, $native_mimes, true) &&
+                $bytes > 0 &&
+                $bytes <= $max_direct_bytes &&
+                $maxdim >= 400
+            ) {
+                $direct_matches[] = $cand;
+            }
+        }
+
+        if (!empty($direct_matches)) {
+            usort($direct_matches, static function (array $a, array $b): int {
+                $a_good = max((int) ($a['width'] ?? 0), (int) ($a['height'] ?? 0)) >= 600 ? 1 : 0;
+                $b_good = max((int) ($b['width'] ?? 0), (int) ($b['height'] ?? 0)) >= 600 ? 1 : 0;
+                if ($a_good !== $b_good) {
+                    return $b_good <=> $a_good;
+                }
+                return ((int) ($a['bytes'] ?? 0)) <=> ((int) ($b['bytes'] ?? 0));
+            });
+
+            return $direct_matches[0];
+        }
+
+        // Pass 2: Smallest readable sub-size with >= 600px detail when conversion/downsampling is required (e.g. AVIF).
+        $resize_matches = [];
+        foreach ($candidates as $cand) {
+            $bytes  = (int) ($cand['bytes'] ?? 0);
+            $maxdim = max((int) ($cand['width'] ?? 0), (int) ($cand['height'] ?? 0));
+            if ($bytes > 0 && $maxdim >= 600) {
+                $resize_matches[] = $cand;
+            }
+        }
+
+        if (!empty($resize_matches)) {
+            usort($resize_matches, static function (array $a, array $b): int {
+                return ((int) ($a['bytes'] ?? 0)) <=> ((int) ($b['bytes'] ?? 0));
+            });
+
+            return $resize_matches[0];
+        }
+
+        return $candidates[0];
+    }
+
+    /**
      * Prepare image base64 data for multimodal API calls.
      */
     private function prepare_image_data(int $product_id)
@@ -662,21 +1097,72 @@ class AIGenerator
         }
 
         $local_path     = get_attached_file($featured_image_id);
+        $chosen_path    = null;
         $raw_image_data = null;
         $mime_type      = null;
 
-        // Try reading local file directly first (instant, avoids loopback HTTP calls)
-        if ($local_path && file_exists($local_path) && is_readable($local_path)) {
-            $raw_image_data = @file_get_contents($local_path);
-            $mime_type      = get_post_mime_type($featured_image_id);
-            if (empty($mime_type) && function_exists('mime_content_type')) {
-                $mime_type = @mime_content_type($local_path);
+        // Collect pre-generated WordPress intermediate sizes + full original to avoid redundant resizing or encoding.
+        if ($local_path) {
+            $candidates = [];
+            $base_mime  = (string) get_post_mime_type($featured_image_id);
+            $meta       = wp_get_attachment_metadata($featured_image_id);
+            $upload_dir = wp_get_upload_dir();
+            $seen_paths = [];
+
+            foreach (['woocommerce_single', 'medium_large', 'large', '1536x1536'] as $size_name) {
+                $size_info = image_get_intermediate_size($featured_image_id, $size_name);
+                if (!is_array($size_info)) {
+                    continue;
+                }
+
+                $size_path = '';
+                if (!empty($size_info['path']) && !empty($upload_dir['basedir'])) {
+                    $size_path = trailingslashit($upload_dir['basedir']) . ltrim((string) $size_info['path'], '/\\');
+                } elseif (!empty($size_info['file'])) {
+                    $size_path = dirname($local_path) . '/' . basename((string) $size_info['file']);
+                }
+
+                if ($size_path && !isset($seen_paths[$size_path]) && file_exists($size_path) && is_readable($size_path)) {
+                    $seen_paths[$size_path] = true;
+                    $checked                = wp_check_filetype($size_path);
+                    $candidates[]           = [
+                        'path'        => $size_path,
+                        'mime'        => (string) ($size_info['mime-type'] ?? ($checked['type'] ?: $base_mime)),
+                        'width'       => (int) ($size_info['width'] ?? 0),
+                        'height'      => (int) ($size_info['height'] ?? 0),
+                        'bytes'       => (int) @filesize($size_path),
+                        'is_original' => false,
+                    ];
+                }
+            }
+
+            if (!isset($seen_paths[$local_path]) && file_exists($local_path) && is_readable($local_path)) {
+                $checked      = wp_check_filetype($local_path);
+                $candidates[] = [
+                    'path'        => $local_path,
+                    'mime'        => $base_mime ?: (string) ($checked['type'] ?? ''),
+                    'width'       => is_array($meta) ? (int) ($meta['width'] ?? 0) : 0,
+                    'height'      => is_array($meta) ? (int) ($meta['height'] ?? 0) : 0,
+                    'bytes'       => (int) @filesize($local_path),
+                    'is_original' => true,
+                ];
+            }
+
+            $selected = self::select_image_candidate($candidates);
+            if (is_array($selected) && !empty($selected['path'])) {
+                $chosen_path    = $selected['path'];
+                $raw_image_data = @file_get_contents($chosen_path);
+                $mime_type      = $selected['mime'] ?: $base_mime;
+                if (empty($mime_type) && function_exists('mime_content_type')) {
+                    $mime_type = @mime_content_type($chosen_path);
+                }
             }
         }
 
         // Fallback to HTTP if local file not accessible on disk
         if (empty($raw_image_data)) {
-            $image_url = wp_get_attachment_image_url($featured_image_id, 'large');
+            $chosen_path = null;
+            $image_url   = wp_get_attachment_image_url($featured_image_id, 'large');
             if (!$image_url) {
                 $image_url = wp_get_attachment_url($featured_image_id);
             }
@@ -716,7 +1202,8 @@ class AIGenerator
             return false;
         }
 
-        $file_ext              = $local_path ? strtolower(pathinfo($local_path, PATHINFO_EXTENSION)) : '';
+        $active_path           = $chosen_path ?: $local_path;
+        $file_ext              = $active_path ? strtolower(pathinfo($active_path, PATHINFO_EXTENSION)) : '';
         $is_avif               = ('avif' === $file_ext || 'image/avif' === $mime_type);
         $is_natively_supported = in_array($mime_type, ['image/jpeg', 'image/png', 'image/webp'], true);
         $needs_opt             = $is_avif || !$is_natively_supported || strlen($raw_image_data) > 300 * 1024;
@@ -726,8 +1213,8 @@ class AIGenerator
             $source_file  = null;
             $cleanup_temp = false;
 
-            if ($local_path && file_exists($local_path) && is_readable($local_path)) {
-                $source_file = $local_path;
+            if ($chosen_path && file_exists($chosen_path) && is_readable($chosen_path)) {
+                $source_file = $chosen_path;
             } else {
                 $temp_in = wp_tempnam('cmt_opt_in_');
                 if ($temp_in && false !== @file_put_contents($temp_in, $raw_image_data)) {
@@ -800,7 +1287,7 @@ class AIGenerator
             'product_name' => $product->get_name(),
             'product_sku'  => $product->get_sku(),
             'provider'     => $this->provider,
-            'model'        => $this->get_current_model_name(),
+            'model'        => $this->get_last_used_model_name(),
             'language'     => get_post_meta($product->get_id(), '_wpcmt_aisays_language', true) ?: Config::get_option(Config::KEY_LANGUAGE, 'english'),
             'description'  => $description,
             'generated_at' => gmdate('c'),
@@ -816,21 +1303,55 @@ class AIGenerator
     }
 
     /**
-     * Get human-readable active model name.
+     * Format a model slug into a human-readable display string.
+     */
+    public static function format_model_display_name(string $provider, string $model): string
+    {
+        if ('gemini' === $provider) {
+            $formatted = str_replace(['gemini-', '-preview'], ['Gemini ', ''], $model);
+            return ucwords(str_replace('-', ' ', $formatted));
+        }
+
+        $formatted = str_replace('gpt-', 'GPT-', $model);
+        return ucwords(str_replace('-', ' ', $formatted));
+    }
+
+    /**
+     * Get human-readable configured active model name.
      */
     public function get_current_model_name(): string
     {
         $provider = Config::get_option(Config::KEY_PROVIDER, 'gemini');
+        $model    = ('gemini' === $provider)
+            ? Config::get_option(Config::KEY_GEMINI_MODEL, 'gemini-3.6-flash')
+            : Config::get_option(Config::KEY_OPENAI_MODEL, 'gpt-4o');
 
-        if ('gemini' === $provider) {
-            $model = Config::get_option(Config::KEY_GEMINI_MODEL, 'gemini-3.6-flash');
-            $model = str_replace(['gemini-', '-preview'], ['Gemini ', ''], $model);
-            return ucwords(str_replace('-', ' ', $model));
+        return self::format_model_display_name($provider, (string) $model);
+    }
+
+    /**
+     * Get human-readable name of the actual model that generated the last response (noting fallback if used).
+     */
+    public function get_last_used_model_name(): string
+    {
+        if (empty($this->last_used_model)) {
+            return $this->get_current_model_name();
         }
 
-        $model = Config::get_option(Config::KEY_OPENAI_MODEL, 'gpt-4o');
-        $model = str_replace('gpt-', 'GPT-', $model);
-        return ucwords(str_replace('-', ' ', $model));
+        $provider = $this->provider ?: Config::get_option(Config::KEY_PROVIDER, 'gemini');
+        $label    = self::format_model_display_name($provider, $this->last_used_model);
+
+        if ($this->last_used_fallback) {
+            if (!empty($this->last_primary_model) && !empty($this->last_fallback_reason)) {
+                $primary_label = self::format_model_display_name($provider, $this->last_primary_model);
+                /* translators: 1: Original selected model name, 2: Reason fallback triggered. */
+                $label .= ' (' . sprintf(__('fallback: %1$s %2$s', 'comet-ai-says'), $primary_label, $this->last_fallback_reason) . ')';
+            } else {
+                $label .= ' (' . __('fallback', 'comet-ai-says') . ')';
+            }
+        }
+
+        return $label;
     }
 
     /**
@@ -1066,7 +1587,7 @@ class AIGenerator
 
             $instance = self::get_instance();
             $instance->trigger_webhook_notification($product, $description, 'ai_description_generated');
-            $model_name = $instance->get_current_model_name();
+            $model_name = $instance->get_last_used_model_name();
 
             wp_send_json_success([
                 'product_id'   => $product_id,

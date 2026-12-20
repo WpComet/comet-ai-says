@@ -2,9 +2,9 @@
 Contributors: wpcomet  
 Tags: woocommerce, ai, product descriptions, gpt, custom fields  
 Requires at least: 6.0  
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4  
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv3  
 License URI: https://www.gnu.org/licenses/gpl-3.0.html  
 
@@ -46,6 +46,20 @@ Comet AI Says is a lightweight, privacy-conscious WordPress plugin that generate
 6. **Prompt Engineering Studio & Placement**: Customizable prompt template editor with preset tone library, clickable variable insertion pills, and automatic display placement settings.
 
 == Changelog ==
+
+= 1.4.3 =
+* Performance: Eliminated hidden thinking-token stalls on Gemini 3.x/2.5 Flash models using per-model `thinkingConfig` tuning, cutting typical single-product generation latency from ~12-20s to ~2-3s.
+* Performance: Optimized multimodal vision pipeline by reusing pre-generated WordPress intermediate image sizes (`woocommerce_single`, `medium_large`, `large`) before falling back to GD/Imagick resizing, and caching encoded payloads across model fallback retries.
+* Reliability: Fixed silent/generic `"An error occurred while generating description"` alerts by extracting full HTTP status codes, JSON API error messages, and timeout/PHP error details across single, meta box, view, save, and bulk operations.
+* Reliability: Deferred modal alerts by one paint frame so `"Generating..."` row action buttons immediately restore visually instead of appearing stuck behind browser dialogs.
+* Reliability: Prevented transport retry loops on `cURL error 28` timeouts (keeping fast retries strictly for transient DNS/socket blips), tightened primary Flash timeout to 12s when backups exist so congested endpoints fail over quickly, bounded total fallback duration dynamically under PHP/FastCGI `max_execution_time` limits, removed retired `gemini-2.5-flash` from fallback recovery, and expanded Gemini fallback recovery (`gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`) with exact model and trigger reason reporting.
+* UI/UX: Replaced native browser `alert()` popups with theme-aware SweetAlert2 modals offering one-click switching to Gemini 3.5 Flash-Lite (500 RPD), quick settings access, and live Google AI Studio quota links when rate-limited or running on fallback; updated Usage drawer with Estimate labels, collapsible model quota footnotes, and one-click model switching.
+* Models: Added support for Google Gemini 4 Argon (Paid Tier) and Gemini Flash-Lite Latest, promoted high-throughput Gemini 3.5 Flash-Lite, and added OpenAI GPT-5, GPT-5 Mini, and o4-mini with automatic `max_completion_tokens` handling.
+* Compatibility: Updated WooCommerce compatibility to 11.2 and added WordPress 7.1 `WP_List_Table` primary column alignment (`get_primary_column_name`, `get_primary_column_aria_label`) plus unified `Config` option fixes in the product edit meta box and settings slider.
+
+= 1.4.2 =
+* Core: Enhanced API error reporting and model connectivity diagnostics.
+* Tooling: Added cross-platform chained build pipeline and automated WordPress.org SVN publisher tooling.
 
 = 1.4.1 =
 * Feature: Preset Prompts Library: Instant tone presets (Luxury & Elegant, Short & Punchy for Social, Technical & Specs-Focused, SEO & Benefit-Driven, Storyteller & Artisan) with real-time prompt preview updates.
@@ -151,6 +165,9 @@ Comet AI Says is a lightweight, privacy-conscious WordPress plugin that generate
 
 == Upgrade Notice ==
 
+= 1.4.3 =
+Recommended update for WordPress 7.1 and WooCommerce 11.2. Dramatically speeds up Gemini generation (2-3s), fixes generic error alerts and stuck generating buttons, optimizes vision image handling, and adds latest Gemini and OpenAI models.
+
 = 1.4.0 =
 Recommended update. Fully verified with WordPress 7.1 and WooCommerce 9.6+. Includes official Plugin Check (PCP) certification, UI refinements, query caching, and hardened security.
 
@@ -163,12 +180,12 @@ Recommended update. Fully verified with WordPress 7.1 and WooCommerce 9.6+. Incl
 - On-demand generation only — no background tasks
 - Customizable prompt and language
 - Supports multiple AI platforms: OpenAI, Gemini
-- Choose from models like GPT-4o, Gemini 3.5 Flash
+- Choose from models like GPT-5, GPT-4o, Gemini 3.6 Flash, and Gemini 3.5 Flash-Lite
 - Clean, bloat-free interface
 
 == Limitations ==
 
-Google Gemini does not support AVIF files as of late 2025
+Google Gemini API does not accept raw AVIF uploads directly; Comet AI Says automatically converts and downsamples AVIF images to optimized JPEG before sending (when GD or Imagick with AVIF support is available on your server), or gracefully falls back to text-only generation.
 
 == External Services ==
 

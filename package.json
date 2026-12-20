@@ -1,6 +1,6 @@
 {
   "name": "comet-ai-says",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Generate contextual AI product descriptions on-the-fly and store them in custom fields without messing with your existing descriptions.",
   "main": "comet-ai-says.php",
   "scripts": {
@@ -8,6 +8,8 @@
     "bump:minor": "node dev/bump-version.js minor",
     "bump:major": "node dev/bump-version.js major",
     "bump:patch": "node dev/bump-version.js patch",
+    "build": "node dev/bump-version.js && node dev/archive.js",
+    "pack": "node dev/bump-version.js && node dev/archive.js",
     "archive": "node dev/archive.js",
     "sync": "node dev/sync.js",
     "sync:ignore": "node dev/sync-ignore.js",
@@ -17,6 +19,8 @@
     "release:major": "node dev/release.js major",
     "release:patch": "node dev/release.js patch",
     "release:dry": "node dev/release.js --dry-run",
+    "svn:dry": "node dev/svn-publish.js --dry-run",
+    "svn:publish": "node dev/svn-publish.js",
     "test": "node dev/check-integrity.js",
     "test:unit": "composer test",
     "test:live": "php dev_llm/run_all_live_tests.php"

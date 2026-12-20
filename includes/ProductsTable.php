@@ -40,6 +40,22 @@ class ProductsTable extends \WP_List_Table
     }
 
 
+    protected function get_primary_column_name(): string
+    {
+        return 'product';
+    }
+
+    /**
+     * Provide concise row header aria-label for WordPress 7.1+ list tables.
+     *
+     * @param object|array $item Current row item.
+     * @return string
+     */
+    protected function get_primary_column_aria_label($item): string
+    {
+        return isset($item->post_title) ? (string) $item->post_title : '';
+    }
+
     protected function get_sortable_columns(): array
     {
         return [

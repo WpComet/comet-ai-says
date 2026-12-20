@@ -2,6 +2,7 @@
 
 defined('ABSPATH') || exit;
 
+use WpComet\AISays\AIGenerator;
 use WpComet\AISays\Config;
 
 return function (): array {
@@ -30,8 +31,8 @@ return function (): array {
         ];
     }
 
-    $active_model = Config::normalize_gemini_model(Config::get_option(Config::KEY_GEMINI_MODEL, 'gemini-3.6-flash'));
-    $fallbacks    = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+    $active_model    = Config::normalize_gemini_model(Config::get_option(Config::KEY_GEMINI_MODEL, 'gemini-3.6-flash'));
+    $fallbacks       = AIGenerator::GEMINI_FALLBACK_MODELS;
     $models_to_check = array_unique(array_merge([$active_model], $fallbacks));
 
     $healthy_models = [];
@@ -39,17 +40,29 @@ return function (): array {
 
     foreach ($models_to_check as $m) {
         // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$m}:generateContent?key=" . $api_key;
+        $url     = "https://generativelanguage.googleapis.com/v1beta/models/{$m}:generateContent?key=" . $api_key;
+        $gen_cfg = ['maxOutputTokens' => 10];
+        $think   = AIGenerator::get_gemini_thinking_config($m);
+        if (!empty($think)) {
+            $gen_cfg['thinkingConfig'] = $think;
+        }
         $body = [
             'contents'         => [['parts' => [['text' => 'Health check']]]],
-            'generationConfig' => ['maxOutputTokens' => 5],
+            'generationConfig' => $gen_cfg,
         ];
 
         $res = wp_remote_post($url, [
             'headers' => ['Content-Type' => 'application/json'],
             'body'    => wp_json_encode($body),
-            'timeout' => 10,
+            'timeout' => 20,
         ]);
+
+        if (is_wp_error($res)) {
+            $err = $res->get_error_message();
+            /* translators: 1: Model name, 2: Network or timeout error message. */
+            $steps[] = sprintf(__('Model %1$s: Network/Timeout (%2$s).', 'comet-ai-says'), $m, substr($err, 0, 80));
+            continue;
+        }
 
         $code = wp_remote_retrieve_response_code($res);
         $data = json_decode(wp_remote_retrieve_body($res), true);
@@ -61,16 +74,17 @@ return function (): array {
         } elseif (429 === $code || 'RESOURCE_EXHAUSTED' === ($data['error']['status'] ?? '')) {
             $exhausted_models[] = $m;
             /* translators: %s: Model name. */
-            $steps[] = sprintf(__('Model %s: Free-tier limit reached (HTTP 429 RESOURCE_EXHAUSTED).', 'comet-ai-says'), $m);
+            $steps[] = sprintf(__('Model %s: Quota / Rate limit reached (HTTP 429 RESOURCE_EXHAUSTED).', 'comet-ai-says'), $m);
         } else {
             $err = $data['error']['message'] ?? "HTTP {$code}";
             /* translators: 1: Model name, 2: HTTP status code, 3: Error message snippet. */
-            $steps[] = sprintf(__('Model %1$s: HTTP %2$d (%3$s).', 'comet-ai-says'), $m, $code, substr($err, 0, 50));
+            $steps[] = sprintf(__('Model %1$s: HTTP %2$d (%3$s).', 'comet-ai-says'), $m, $code, substr($err, 0, 60));
         }
     }
 
-    $active_healthy = in_array($active_model, $healthy_models, true);
-    $backup_count   = count(array_intersect($fallbacks, $healthy_models));
+    $active_healthy   = in_array($active_model, $healthy_models, true);
+    $backup_available = array_values(array_diff(array_intersect($fallbacks, $healthy_models), [$active_model]));
+    $backup_count     = count($backup_available);
 
     if ($active_healthy) {
         return [
@@ -93,10 +107,10 @@ return function (): array {
             'steps'  => $steps,
             'result' => sprintf(
                 /* translators: 1: Primary model name, 2: Number of backup models available, 3: Comma-separated list of backup model names. */
-                __('Primary model %1$s has reached temporary quota limits. Automatic fallback cascade is ready with %2$d active backup models (%3$s).', 'comet-ai-says'),
+                __('Primary model %1$s is currently unavailable or rate-limited. Automatic fallback cascade is ready with %2$d active backup models (%3$s).', 'comet-ai-says'),
                 $active_model,
                 $backup_count,
-                implode(', ', array_intersect($fallbacks, $healthy_models))
+                implode(', ', $backup_available)
             ),
         ];
     }

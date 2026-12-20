@@ -785,7 +785,7 @@
     position: absolute;
     right: 5px;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translateY(-50%) !important;
     height: 28px !important;
     line-height: 26px !important;
     padding: 0 10px !important;
@@ -801,11 +801,18 @@
     background: var(--comet-surface-subtle) !important;
     border: 1px solid var(--comet-border) !important;
     color: var(--comet-text) !important;
-    transition: all 0.15s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
     text-decoration: none !important;
     white-space: nowrap !important;
     box-shadow: none !important;
     user-select: none;
+}
+
+.pw-wrap .toggle-key-visibility:hover,
+.pw-wrap .toggle-key-visibility:focus,
+.pw-wrap .toggle-key-visibility:active {
+    transform: translateY(-50%) !important;
+    box-shadow: none !important;
 }
 
 .pw-wrap .toggle-key-visibility:hover {
@@ -946,6 +953,8 @@
     padding: 0.85rem 1rem !important;
     vertical-align: middle !important;
     font-size: 0.875rem;
+    font-weight: 400;
+    text-align: left;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -1687,7 +1696,9 @@
 }
 
 
-/* Modal flex display when triggered by legacy JS */
+/* Modal flex display when triggered by legacy JS.
+   Note: Rogue third-party plugins with unscoped `.modal` rules (e.g. Buy Me A Coffee)
+   can bleed `visibility: hidden` or `opacity: 0` into Bulma modals. See dev/known-issues.md. */
 .comet-aisays .modal[style*="display: block"],
 .comet-aisays .modal[style*="display:block"] {
     display: flex !important;
@@ -2318,4 +2329,81 @@ progress#wpcmt-aisays-progress-bar::-moz-progress-bar {
 
 .comet-aisays[data-theme="dark"] #wpcmt-aisays-skip-onboarding:hover {
     color: var(--comet-primary, #b794f6) !important;
+}
+
+/* ============================================================
+   SWEETALERT2 STYLING & THEME INTEGRATION
+   ============================================================ */
+.swal2-container {
+    z-index: 100050 !important;
+}
+
+.swal2-popup.comet-swal-popup,
+.swal2-popup {
+    background: var(--comet-surface-card, #ffffff) !important;
+    color: var(--comet-text, #2d3748) !important;
+    border: 1px solid var(--comet-border, #e2e8f0) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+    font-family: inherit !important;
+    padding: 1.5rem !important;
+}
+
+.swal2-title {
+    color: var(--comet-text, #1a202c) !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+}
+
+.swal2-html-container {
+    color: var(--comet-text, #4a5568) !important;
+    font-size: 0.925rem !important;
+    line-height: 1.55 !important;
+}
+
+.swal2-actions {
+    gap: 8px !important;
+    margin-top: 1.25rem !important;
+}
+
+.swal2-styled {
+    border-radius: 6px !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    padding: 0.5rem 1rem !important;
+    transition: all 0.15s ease !important;
+}
+
+.swal2-footer {
+    border-top: 1px dashed var(--comet-border, #e2e8f0) !important;
+    margin-top: 1rem !important;
+    padding-top: 0.75rem !important;
+    font-size: 0.85rem !important;
+}
+
+/* Dark Mode SweetAlert overrides */
+.comet-aisays[data-theme="dark"] ~ .swal2-container .swal2-popup,
+[data-theme="dark"] .swal2-popup,
+.comet-swal-dark {
+    background: #161b22 !important;
+    color: #c9d1d9 !important;
+    border-color: #30363d !important;
+}
+
+.comet-aisays[data-theme="dark"] ~ .swal2-container .swal2-title,
+[data-theme="dark"] .swal2-title,
+.comet-swal-dark .swal2-title {
+    color: #f0f6fc !important;
+}
+
+.comet-aisays[data-theme="dark"] ~ .swal2-container .swal2-html-container,
+[data-theme="dark"] .swal2-html-container,
+.comet-swal-dark .swal2-html-container {
+    color: #8b949e !important;
+}
+
+.comet-aisays[data-theme="dark"] ~ .swal2-container .swal2-footer,
+[data-theme="dark"] .swal2-footer,
+.comet-swal-dark .swal2-footer {
+    border-top-color: #30363d !important;
 }

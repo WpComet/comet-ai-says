@@ -45,15 +45,22 @@ class Config
     public const OPTION_WEBHOOK_URL       = self::KEY_WEBHOOK_URL;
 
     // Model Rate Limits (RPM: Requests/Min, TPM: Tokens/Min, RPD: Requests/Day)
+    // Sourced from official Google AI Studio free tier documentation: https://aistudio.google.com/docs/rate-limits
     public const MODEL_LIMITS = [
-        '3.8-flash'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
-        '3.7-flash'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
-        '3.6-flash'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
-        '3.5-flash-lite'  => ['rpm' => 30, 'tpm' => 1000000, 'rpd' => 1500],
-        '3.5-flash'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
-        '3.1-flash'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
-        '3.0-flash'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 200],
-        '3.1-pro'         => ['rpm' => 5,  'tpm' => 125000,  'rpd' => 100],
+        '3.8-flash'          => ['rpm' => 5,  'tpm' => 250000,  'rpd' => 20],
+        '3.7-flash'          => ['rpm' => 5,  'tpm' => 250000,  'rpd' => 20],
+        '3.6-flash'          => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
+        '3.5-flash-lite'     => ['rpm' => 30, 'tpm' => 1000000, 'rpd' => 1500],
+        '3.5-flash'          => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
+        '3.1-flash-lite'     => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
+        '3.1-flash'          => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
+        '3.0-flash'          => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 200],
+        '3.1-pro'            => ['rpm' => 5,  'tpm' => 125000,  'rpd' => 100],
+        '4-argon'            => ['rpm' => 5,  'tpm' => 125000,  'rpd' => 100],
+        'flash-lite-latest'  => ['rpm' => 30, 'tpm' => 1000000, 'rpd' => 1500],
+        'flash-latest'       => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
+        'pro-latest'         => ['rpm' => 5,  'tpm' => 125000,  'rpd' => 100],
+        '2.5-flash'          => ['rpm' => 15, 'tpm' => 1000000, 'rpd' => 1500],
     ];
 
     // Supported Languages: [English Name, Native Name]
@@ -324,7 +331,10 @@ class Config
     public static function get_gemini_model_mappings(): array
     {
         return [
+            'gemini-4-argon'               => 'gemini-4-argon',
             'gemini-flash-latest'          => 'gemini-flash-latest',
+            'gemini-flash-lite-latest'     => 'gemini-flash-lite-latest',
+            'gemini-pro-latest'            => 'gemini-pro-latest',
             'gemini-3.8-flash'             => 'gemini-3.8-flash',
             'gemini-3.7-flash'             => 'gemini-3.7-flash',
             'gemini-3.6-flash'             => 'gemini-3.6-flash',
@@ -335,6 +345,7 @@ class Config
             'gemini-3.1-flash-preview'     => 'gemini-3.6-flash',
             'gemini-3.0-flash'             => 'gemini-3.6-flash',
             'gemini-3-flash-preview'       => 'gemini-3-flash-preview',
+            'gemini-3.1-pro-preview'       => 'gemini-3.1-pro-preview',
             'gemini-3.1-pro'               => 'gemini-3.1-pro-preview',
             'gemini-2.5-flash'             => 'gemini-3.6-flash',
             'gemini-2.5-pro'               => 'gemini-3.1-pro-preview',
@@ -363,42 +374,22 @@ class Config
         return [
             'gemini-3.6-flash' => [
                 'name'        => 'Gemini 3.6 Flash',
-                'description' => __('Google\'s highly stable, versatile Flash model — multimodal vision, fast throughput, and reliable catalog copy (Recommended default).', 'comet-ai-says'),
+                'description' => __('Google\'s fastest and most reliable Flash model (~3s) — multimodal vision, balanced quality, and resilient catalog copy (Recommended default).', 'comet-ai-says'),
                 'tier'        => 'Gemini 3 Series (Recommended Stable)',
                 'recommended' => true,
                 'badges'      => [
                     ['text' => __('Recommended', 'comet-ai-says'), 'class' => 'is-primary'],
-                    ['text' => __('Stable', 'comet-ai-says'), 'class' => 'is-success is-light'],
-                ],
-                'icon'        => '✦',
-                'quota'       => '15 RPM • 1M TPM',
-            ],
-            'gemini-3.8-flash' => [
-                'name'        => 'Gemini 3.8 Flash',
-                'description' => __('Google\'s latest Flash model with deep reasoning. Note: Currently experiencing temporary free-tier throttling / high demand.', 'comet-ai-says'),
-                'tier'        => 'Gemini 3 Series (Latest)',
-                'badges'      => [
-                    ['text' => __('New', 'comet-ai-says'), 'class' => 'is-info is-light'],
-                    ['text' => __('High Demand', 'comet-ai-says'), 'class' => 'is-warning is-light'],
-                ],
-                'icon'        => '✦',
-                'quota'       => '15 RPM • 1M TPM',
-            ],
-            'gemini-3.7-flash' => [
-                'name'        => 'Gemini 3.7 Flash',
-                'description' => __('Stable Flash model for complex coding, agentic workflows, and reliable multi-step execution.', 'comet-ai-says'),
-                'tier'        => 'Gemini 3 Series',
-                'badges'      => [
-                    ['text' => __('Stable', 'comet-ai-says'), 'class' => 'is-success is-light'],
+                    ['text' => __('Fast & Stable', 'comet-ai-says'), 'class' => 'is-success is-light'],
                 ],
                 'icon'        => '✦',
                 'quota'       => '15 RPM • 1M TPM',
             ],
             'gemini-3.5-flash-lite' => [
                 'name'        => 'Gemini 3.5 Flash-Lite',
-                'description' => __('Fastest, most cost-effective model built for high-throughput product catalogs and bulk runs.', 'comet-ai-says'),
-                'tier'        => 'Gemini 3 Series',
+                'description' => __('Ultra-fast, cost-effective Flash-Lite model built for rapid bulk catalog runs and ~2s generation times.', 'comet-ai-says'),
+                'tier'        => 'Gemini 3 Series (Ultra-Fast)',
                 'badges'      => [
+                    ['text' => __('Fastest', 'comet-ai-says'), 'class' => 'is-success is-light'],
                     ['text' => __('High Volume', 'comet-ai-says'), 'class' => 'is-warning is-light'],
                 ],
                 'icon'        => '⚡',
@@ -406,17 +397,50 @@ class Config
             ],
             'gemini-3.5-flash' => [
                 'name'        => 'Gemini 3.5 Flash',
-                'description' => __('Legacy stable Flash model providing baseline speed and foundational description performance.', 'comet-ai-says'),
-                'tier'        => 'Gemini 3 Series (Legacy)',
+                'description' => __('Low-latency, consistently available Flash model ideal when predictable ~2.5s speed matters.', 'comet-ai-says'),
+                'tier'        => 'Gemini 3 Series (Stable)',
                 'badges'      => [
-                    ['text' => __('Legacy', 'comet-ai-says'), 'class' => 'is-light'],
+                    ['text' => __('Fast', 'comet-ai-says'), 'class' => 'is-success is-light'],
                 ],
                 'icon'        => '✦',
                 'quota'       => '15 RPM • 1M TPM',
             ],
+            'gemini-4-argon' => [
+                'name'        => 'Gemini 4 Argon',
+                'description' => __('Google\'s next-generation Gemini 4 flagship model for nuanced product copywriting. Requires a billed Google AI API plan.', 'comet-ai-says'),
+                'tier'        => 'Gemini 4 Series (Next-Gen)',
+                'badges'      => [
+                    ['text' => __('New', 'comet-ai-says'), 'class' => 'is-info is-light'],
+                    ['text' => __('Paid Tier', 'comet-ai-says'), 'class' => 'is-link is-light'],
+                ],
+                'icon'        => '◈',
+                'quota'       => 'Billing Required',
+            ],
+            'gemini-3.8-flash' => [
+                'name'        => 'Gemini 3.8 Flash',
+                'description' => __('Mandatory-reasoning Flash release (15–30s+). Currently heavily congested (timeouts / HTTP 503), automatically falling back to Gemini 3.6 Flash.', 'comet-ai-says'),
+                'tier'        => 'Gemini 3 Series (Latest)',
+                'badges'      => [
+                    ['text' => __('Slow / Reasoning', 'comet-ai-says'), 'class' => 'is-warning is-light'],
+                    ['text' => __('High Demand', 'comet-ai-says'), 'class' => 'is-danger is-light'],
+                ],
+                'icon'        => '✦',
+                'quota'       => '5 RPM • 20 RPD (Free Tier)',
+            ],
+            'gemini-3.7-flash' => [
+                'name'        => 'Gemini 3.7 Flash',
+                'description' => __('Mandatory-reasoning Flash model (15–30s+). Frequently congested under high demand, automatically falling back to Gemini 3.6 Flash.', 'comet-ai-says'),
+                'tier'        => 'Gemini 3 Series',
+                'badges'      => [
+                    ['text' => __('Slow / Reasoning', 'comet-ai-says'), 'class' => 'is-warning is-light'],
+                    ['text' => __('High Demand', 'comet-ai-says'), 'class' => 'is-danger is-light'],
+                ],
+                'icon'        => '✦',
+                'quota'       => '5 RPM • 20 RPD (Free Tier)',
+            ],
             'gemini-3.1-flash-lite' => [
                 'name'        => 'Gemini 3.1 Flash-Lite',
-                'description' => __('Frontier-class performance rivaling larger models at minimal cost overhead.', 'comet-ai-says'),
+                'description' => __('Lightweight Flash-Lite model with low latency overhead for concise descriptions.', 'comet-ai-says'),
                 'tier'        => 'Gemini 3 Series (Legacy)',
                 'badges'      => [
                     ['text' => __('Legacy', 'comet-ai-says'), 'class' => 'is-light'],
@@ -426,22 +450,34 @@ class Config
             ],
             'gemini-3.1-pro-preview' => [
                 'name'        => 'Gemini 3.1 Pro',
-                'description' => __('Deep reasoning model recommended when nuanced copy, creative storytelling, or complex specs are required.', 'comet-ai-says'),
+                'description' => __('Deep reasoning Pro model for luxury storytelling and technical specs. Requires a paid Google AI billing tier.', 'comet-ai-says'),
                 'tier'        => 'Gemini 3 Series (Pro Reasoning)',
                 'badges'      => [
                     ['text' => __('Pro Reasoning', 'comet-ai-says'), 'class' => 'is-link is-light'],
+                    ['text' => __('Paid Tier', 'comet-ai-says'), 'class' => 'is-warning is-light'],
                 ],
                 'icon'        => '◈',
-                'quota'       => '2 RPM • 30K TPM',
+                'quota'       => 'Paid Tier • 30K+ TPM',
             ],
             'gemini-flash-latest' => [
                 'name'        => 'Gemini Flash Latest',
-                'description' => __('Auto-routing alias — dynamically selects the newest Flash model supported by your API key.', 'comet-ai-says'),
+                'description' => __('Auto-routing alias that tracks Google\'s current production Flash release supported by your API key.', 'comet-ai-says'),
                 'tier'        => 'Auto-Routing Alias',
                 'badges'      => [
                     ['text' => __('Auto-Routing', 'comet-ai-says'), 'class' => 'is-primary is-light'],
                 ],
                 'icon'        => '↻',
+                'quota'       => 'Dynamic Quota',
+            ],
+            'gemini-flash-lite-latest' => [
+                'name'        => 'Gemini Flash-Lite Latest',
+                'description' => __('Auto-routing alias pointing to the newest high-throughput Flash-Lite model for fast bulk generation.', 'comet-ai-says'),
+                'tier'        => 'Auto-Routing Alias',
+                'badges'      => [
+                    ['text' => __('Auto-Routing', 'comet-ai-says'), 'class' => 'is-primary is-light'],
+                    ['text' => __('Fast', 'comet-ai-says'), 'class' => 'is-success is-light'],
+                ],
+                'icon'        => '⚡',
                 'quota'       => 'Dynamic Quota',
             ],
         ];
@@ -455,7 +491,7 @@ class Config
         return [
             'gpt-4o' => [
                 'name'        => 'GPT-4o',
-                'description' => __('Flagship multimodal model with vision capabilities, nuance, and high reasoning.', 'comet-ai-says'),
+                'description' => __('Flagship multimodal model with vision capabilities, nuance, and high consistency.', 'comet-ai-says'),
                 'tier'        => 'Flagship Models',
                 'recommended' => true,
                 'badges'      => [
@@ -465,9 +501,31 @@ class Config
                 'icon'        => '✦',
                 'quota'       => 'Tier Based',
             ],
+            'gpt-5-mini' => [
+                'name'        => 'GPT-5 mini',
+                'description' => __('Fast, cost-efficient next-gen multimodal GPT-5 model for high-quality catalog descriptions.', 'comet-ai-says'),
+                'tier'        => 'GPT-5 Series',
+                'badges'      => [
+                    ['text' => __('New', 'comet-ai-says'), 'class' => 'is-info is-light'],
+                    ['text' => __('Fast & Efficient', 'comet-ai-says'), 'class' => 'is-success is-light'],
+                ],
+                'icon'        => '⚡',
+                'quota'       => 'Tier Based',
+            ],
+            'gpt-5' => [
+                'name'        => 'GPT-5',
+                'description' => __('OpenAI\'s flagship reasoning & multimodal model for nuanced brand voice and complex specifications.', 'comet-ai-says'),
+                'tier'        => 'GPT-5 Series',
+                'badges'      => [
+                    ['text' => __('New', 'comet-ai-says'), 'class' => 'is-info is-light'],
+                    ['text' => __('Multimodal', 'comet-ai-says'), 'class' => 'is-link is-light'],
+                ],
+                'icon'        => '◈',
+                'quota'       => 'Tier Based',
+            ],
             'gpt-4o-mini' => [
                 'name'        => 'GPT-4o Mini',
-                'description' => __('Fast, cost-effective multimodal model for high-volume catalogs and bulk generation.', 'comet-ai-says'),
+                'description' => __('Fast, affordable multimodal model for high-volume catalogs and bulk generation.', 'comet-ai-says'),
                 'tier'        => 'Flagship Models',
                 'badges'      => [
                     ['text' => __('Fast & Efficient', 'comet-ai-says'), 'class' => 'is-success is-light'],
@@ -475,12 +533,22 @@ class Config
                 'icon'        => '⚡',
                 'quota'       => 'Tier Based',
             ],
-            'o1-mini' => [
-                'name'        => 'o1-mini',
-                'description' => __('Specialized reasoning model for complex attributes and highly technical product data.', 'comet-ai-says'),
+            'o4-mini' => [
+                'name'        => 'o4-mini',
+                'description' => __('Fast reasoning model with visual analysis for technical catalogs and structured product attributes.', 'comet-ai-says'),
                 'tier'        => 'Reasoning Models',
                 'badges'      => [
                     ['text' => __('Reasoning', 'comet-ai-says'), 'class' => 'is-link is-light'],
+                ],
+                'icon'        => '◈',
+                'quota'       => 'Tier Based',
+            ],
+            'o1-mini' => [
+                'name'        => 'o1-mini',
+                'description' => __('Legacy specialized reasoning model for technical specifications (text only).', 'comet-ai-says'),
+                'tier'        => 'Reasoning Models (Legacy)',
+                'badges'      => [
+                    ['text' => __('Text Only', 'comet-ai-says'), 'class' => 'is-light'],
                 ],
                 'icon'        => '◈',
                 'quota'       => 'Tier Based',
@@ -567,7 +635,13 @@ class Config
         $text = $data[$language] ?? $data['english'];
 
         if ('custom' === $language && 'intro' === $part) {
-            $custom_language = get_option(self::OPTION_CUSTOM_LANGUAGE, 'English');
+            $custom_language = self::get_option(self::KEY_CUSTOM_LANGUAGE, '');
+            if (empty($custom_language)) {
+                $custom_language = get_option(self::OPTION_CUSTOM_LANGUAGE, 'English');
+            }
+            if (empty($custom_language)) {
+                $custom_language = 'English';
+            }
             $text = str_replace('CUSTOM_LANGUAGE', $custom_language, $text);
         }
 

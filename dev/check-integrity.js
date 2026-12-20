@@ -161,15 +161,14 @@ if (fs.existsSync(readmePath) && fs.existsSync(mainPhpPath)) {
         });
     }
 
-    // Live Environment Probing against local testbed (alldemos)
+    // Live Environment Probing against local testbed (alldemos) without bootstrapping WP-CLI
     try {
         const alldemosDir = 'd:/wamp64/www/alldemos';
-        if (fs.existsSync(alldemosDir)) {
-            const liveWpVer = execSync(`wp core version --path="${alldemosDir}"`, { stdio: 'pipe' }).toString().trim();
-            let liveWcVer = null;
-            try {
-                liveWcVer = execSync(`wp plugin get woocommerce --field=version --path="${alldemosDir}"`, { stdio: 'pipe' }).toString().trim();
-            } catch (e) {}
+        const wpVersionFile = path.join(alldemosDir, 'wp-includes', 'version.php');
+        if (fs.existsSync(wpVersionFile)) {
+            const vContent = fs.readFileSync(wpVersionFile, 'utf8');
+            const vMatch = vContent.match(/\$wp_version\s*=\s*'([^']+)'/);
+            const liveWpVer = vMatch ? vMatch[1] : null;
 
             if (liveWpVer && readmeWpVal) {
                 const liveWpMajorMinor = parseFloat(liveWpVer.split('.').slice(0, 2).join('.'));
@@ -178,6 +177,13 @@ if (fs.existsSync(readmePath) && fs.existsSync(mainPhpPath)) {
                     console.warn(`\n  ⚠️  Notice: readme.txt "Tested up to: ${readmeWpVal}" is lower than testbed WordPress ${liveWpVer}`);
                 }
             }
+        }
+
+        const wcFile = path.join(alldemosDir, 'wp-content', 'plugins', 'woocommerce', 'woocommerce.php');
+        if (fs.existsSync(wcFile)) {
+            const wcContent = fs.readFileSync(wcFile, 'utf8');
+            const wcMatch = wcContent.match(/\*\s*Version:\s+([^\r\n]+)/);
+            const liveWcVer = wcMatch ? wcMatch[1].trim() : null;
 
             const activeWcVal = phpWcVal || readmeWcVal;
             if (liveWcVer && activeWcVal) {

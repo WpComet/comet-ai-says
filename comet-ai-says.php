@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Comet AI Says: Product Descriptions
  * Description: Generate contextual AI product descriptions on-the-fly and store them in custom fields without messing with your existing descriptions.
- * Version: 1.4.2
+ * Version: 1.4.3
  * Author: WpComet
  * Plugin URI: https://wpcomet.com/ai-says/
  * Author URI: https://wpcomet.com/
@@ -12,10 +12,9 @@
  * Text Domain: comet-ai-says
  * Domain Path: /i18n/languages/
  * Requires at least: 6.0
- * Tested up to: 7.1
  * Requires PHP: 7.4
  * WC requires at least: 6.0
- * WC tested up to: 11.1
+ * WC tested up to: 11.4
  *
  * The plugin bootstrap file
  *
@@ -31,7 +30,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin version constant
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
-define('COMET_AI_SAYS_VERSION', '1.4.2');
+define('COMET_AI_SAYS_VERSION', '1.4.3');
 
 // Require PSR-4 Autoloader
 require_once __DIR__ . '/includes/Autoload.php';
@@ -103,14 +102,13 @@ class Plugin
             if (isset(self::$plugin_pages[$key])) {
                 return $screen->id === self::$plugin_pages[$key];
             }
+            if ('extended' === $key && ('product' === $screen->post_type && in_array($screen->base, ['post', 'add'], true))) {
+                return true;
+            }
             return false;
         }
 
         if (in_array($screen->id, array_values(self::$plugin_pages), true)) {
-            return true;
-        }
-
-        if ('extended' === $key && ('product' === $screen->post_type && in_array($screen->base, ['post', 'add'], true))) {
             return true;
         }
 
