@@ -13,7 +13,7 @@ const targetPluginDir = path.join(cleanTestPluginsDir, pluginSlug);
 // Assemble comprehensive exclusion list (matching .distignore and .gitattributes)
 const defaultExcludes = [
     '.git', '.github', '.gitignore', '.gitattributes', '.distignore',
-    '.vscode', '.idea', 'node_modules', 'vendor',
+    '.vscode', '.idea', 'node_modules', '/vendor',
     'composer.json', 'composer.lock', 'package.json', 'package-lock.json',
     'dev', 'dev_llm', 'dist', 'tests', 'phpunit.xml.dist',
     '.phpunit.result.cache', '.phpunit.cache', 'AGENTS.md', '.agents',
@@ -26,12 +26,24 @@ if (fs.existsSync(distignorePath)) {
     lines.forEach(line => {
         line = line.trim();
         if (line && !line.startsWith('#')) {
-            defaultExcludes.push(line.replace(/^\/+|\/+$/g, ''));
+            defaultExcludes.push(line.replace(/\/+$/g, ''));
         }
     });
 }
 
-const excludeSet = new Set(defaultExcludes);
+const rootExcludeSet = new Set();
+const pathExcludeSet = new Set();
+const nameExcludeSet = new Set();
+
+defaultExcludes.forEach(rule => {
+    if (rule.startsWith('/')) {
+        rootExcludeSet.add(rule.slice(1));
+    } else if (rule.includes('/')) {
+        pathExcludeSet.add(rule);
+    } else {
+        nameExcludeSet.add(rule);
+    }
+});
 
 function shouldInclude(srcPath) {
     const rel = path.relative(rootDir, srcPath).replace(/\\/g, '/');
@@ -39,7 +51,10 @@ function shouldInclude(srcPath) {
     const topPart = rel.split('/')[0];
     const baseName = path.basename(srcPath);
 
-    if (excludeSet.has(topPart) || excludeSet.has(baseName) || excludeSet.has(rel)) {
+    if (rootExcludeSet.has(topPart) || rootExcludeSet.has(rel)) {
+        return false;
+    }
+    if (pathExcludeSet.has(rel) || nameExcludeSet.has(topPart) || nameExcludeSet.has(baseName)) {
         return false;
     }
     if (baseName.startsWith('.') || baseName.endsWith('.cache')) {

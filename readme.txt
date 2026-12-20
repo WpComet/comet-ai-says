@@ -4,7 +4,7 @@ Tags: woocommerce, ai, product descriptions, gpt, custom fields
 Requires at least: 6.0  
 Tested up to: 7.2
 Requires PHP: 7.4  
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv3  
 License URI: https://www.gnu.org/licenses/gpl-3.0.html  
 
@@ -46,6 +46,9 @@ Comet AI Says is a lightweight, privacy-conscious WordPress plugin that generate
 6. **Prompt Engineering Studio & Placement**: Customizable prompt template editor with preset tone library, clickable variable insertion pills, and automatic display placement settings.
 
 == Changelog ==
+
+= 1.4.5 =
+* Fixed: Corrected release packaging exclusion rules so the bundled SweetAlert2 script (`assets/vendor/sweetalert2/sweetalert2.all.min.js`) is properly included in release archives and WordPress.org SVN builds (preventing fallback to native browser `alert()` dialogs).
 
 = 1.4.4 =
 * Compatibility: Verified WordPress 7.2, WooCommerce 11.4, and PHP 8.5/8.6 compatibility.
@@ -170,6 +173,9 @@ Comet AI Says is a lightweight, privacy-conscious WordPress plugin that generate
 * Bulk generation and shortcode display
 
 == Upgrade Notice ==
+
+= 1.4.5 =
+Hotfix restoring the bundled SweetAlert2 library in release packages so themed quota/fallback modals render properly instead of falling back to browser alerts.
 
 = 1.4.4 =
 Recommended update for WordPress 7.2, WooCommerce 11.4, and PHP 8.5/8.6 compatibility. Includes all 1.4.3 speed, fallback, SweetAlert2, and error-reporting improvements plus cache-busting and deprecation fixes.
